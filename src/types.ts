@@ -131,7 +131,7 @@ export interface SubscriberMembership {
   planId: SubscriptionPlanId;
   planName: string;
   amountPaid: number;
-  paymentMethod: 'opay_transfer' | 'instant_card_sim' | 'ussd_sim';
+  paymentMethod: 'direct_inquiry' | 'manual_access';
   referenceId: string;
   activatedAt: string;
   expiresAt: string;

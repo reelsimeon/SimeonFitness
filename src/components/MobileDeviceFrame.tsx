@@ -152,12 +152,13 @@ export function MobileDeviceFrame({ children, pinnedHeader }: MobileDeviceFrameP
     );
   }
 
-  // Desktop View: Giant SIMEON FITNESS Banner ABOVE the 2026 iPhone Clear Liquid Glass Frame
+  // Desktop View: Oversized SIMEON FITNESS Banner ABOVE the 2026 iPhone Clear Liquid Glass Frame
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-zinc-900 to-orange-950/80 py-5 px-4 flex flex-col items-center justify-start relative overflow-x-hidden selection:bg-orange-500 selection:text-white">
-      {/* Subtle Architectural Refractive Lighting */}
-      <div className="absolute top-12 left-1/2 -translate-x-1/2 w-[720px] h-[420px] bg-orange-500/18 rounded-full blur-[150px] pointer-events-none" />
-      <div className="absolute bottom-10 right-16 w-96 h-96 bg-amber-400/12 rounded-full blur-[130px] pointer-events-none" />
+    <div className="min-h-screen bg-gradient-to-br from-orange-950/90 via-slate-950 to-emerald-950/90 py-6 px-4 flex flex-col items-center justify-start relative overflow-x-hidden selection:bg-orange-500 selection:text-white">
+      {/* Dual-Tone Orange & Green Architectural Refractive Lighting */}
+      <div className="absolute top-0 left-[8%] w-[560px] h-[420px] bg-orange-500/28 rounded-full blur-[160px] pointer-events-none" />
+      <div className="absolute top-12 right-[8%] w-[560px] h-[420px] bg-emerald-500/26 rounded-full blur-[160px] pointer-events-none" />
+      <div className="absolute bottom-12 left-1/2 -translate-x-1/2 w-[640px] h-[320px] bg-gradient-to-r from-orange-500/12 to-emerald-400/12 rounded-full blur-[140px] pointer-events-none" />
 
       {/* Giant SIMEON FITNESS Brand Header Positioned Prominently ABOVE the App */}
       <SimeonBrandBanner />
