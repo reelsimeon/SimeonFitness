@@ -7,3 +7,5 @@ coverage/
 .env*
 !.env.example
 data/email_config.json
+data/telegram_db.json
+public/uploads/
