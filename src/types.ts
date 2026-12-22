@@ -102,6 +102,10 @@ export interface MemberProfile {
   fitnessGoal: 'fat_loss' | 'muscle_gain' | 'stamina' | 'general_health';
   fitnessLevel: 'Beginner' | 'Intermediate' | 'Advanced';
   joinedAt: string;
+  telegramId?: string;
+  telegramUsername?: string;
+  telegramPhotoUrl?: string;
+  authProvider?: 'local' | 'telegram';
 }
 
 export type SubscriptionPlanId = 

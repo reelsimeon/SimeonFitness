@@ -16,6 +16,15 @@ const HealthCalculator = lazy(() => import('./components/HealthCalculator').then
 const MachineTrackerView = lazy(() => import('./components/MachineTrackerView').then((m) => ({ default: m.MachineTrackerView })));
 const BluetoothEyewearController = lazy(() => import('./components/BluetoothEyewearController').then((m) => ({ default: m.BluetoothEyewearController })));
 const GitHubAthleteMonitor = lazy(() => import('./components/GitHubAthleteMonitor').then((m) => ({ default: m.GitHubAthleteMonitor })));
+const TelegramIntegrationView = lazy(() => import('./components/TelegramIntegrationView').then((m) => ({ default: m.TelegramIntegrationView })));
+import {
+  authenticateWithMiniApp,
+  clearTelegramSession,
+  initTelegramMiniApp,
+  subscribeTelegramUser,
+  syncTelegramWorkoutProgress,
+} from './utils/telegramWebApp';
+import type { TelegramUserProfile } from './types/telegramTypes';
 import { MobileDeviceFrame } from './components/MobileDeviceFrame';
 import { MobileAppHeader } from './components/MobileAppHeader';
 import { MobileBottomNav } from './components/MobileBottomNav';
@@ -37,7 +46,7 @@ import {
   clearMemberProfile,
   loadSubscriptionMembership
 } from './utils/storage';
-import { Heart, Sparkles, Dumbbell, Glasses, Camera, BellRing } from 'lucide-react';
+import { Heart, Sparkles, Dumbbell, Glasses, Camera, BellRing, Send } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('tips');
@@ -51,7 +60,7 @@ export default function App() {
   const [memberProfile, setMemberProfile] = useState<MemberProfile | null>(null);
   const [hasActiveSubscription] = useState<boolean>(true);
 
-  // Initialize from LocalStorage
+  // Initialize from LocalStorage & auto-authenticate Telegram Mini App users
   useEffect(() => {
     setFavorites(loadFavorites());
     const streak = loadStreak();
@@ -60,6 +69,51 @@ export default function App() {
     setTodayLog(loadTodayLog());
     setMemberProfile(loadMemberProfile());
     loadSubscriptionMembership();
+
+    const applyTelegramUser = (tgUser: TelegramUserProfile) => {
+      const mappedGoal =
+        tgUser.preferences.fitnessGoal === 'muscle_gain' || tgUser.preferences.fitnessGoal === 'strength'
+          ? 'muscle_gain'
+          : tgUser.preferences.fitnessGoal === 'endurance'
+            ? 'stamina'
+            : tgUser.preferences.fitnessGoal === 'fat_loss'
+              ? 'fat_loss'
+              : 'general_health';
+      const mappedLevel =
+        tgUser.preferences.experienceLevel === 'advanced'
+          ? 'Advanced'
+          : tgUser.preferences.experienceLevel === 'intermediate'
+            ? 'Intermediate'
+            : 'Beginner';
+      const nextProfile: MemberProfile = {
+        name: [tgUser.firstName, tgUser.lastName].filter(Boolean).join(' ') || 'Athlete',
+        contact: tgUser.username ? `@${tgUser.username}` : undefined,
+        fitnessGoal: mappedGoal,
+        fitnessLevel: mappedLevel,
+        joinedAt: tgUser.createdAt || new Date().toISOString(),
+        telegramId: tgUser.telegramId,
+        telegramUsername: tgUser.username,
+        telegramPhotoUrl: tgUser.photoUrl,
+        authProvider: 'telegram',
+      };
+      saveMemberProfile(nextProfile);
+      setMemberProfile(nextProfile);
+    };
+
+    const unsub = subscribeTelegramUser((tgUser) => {
+      if (tgUser) applyTelegramUser(tgUser);
+    });
+
+    const { insideMiniApp, initData } = initTelegramMiniApp();
+    if (insideMiniApp && initData) {
+      void authenticateWithMiniApp(initData).then((res) => {
+        if (res.ok) {
+          applyTelegramUser(res.user);
+        }
+      });
+    }
+
+    return unsub;
   }, []);
 
   const showToast = (msg: string) => {
@@ -76,6 +130,7 @@ export default function App() {
 
   const handleClearProfile = () => {
     clearMemberProfile();
+    clearTelegramSession();
     setMemberProfile(null);
     setIsSignUpModalOpen(false);
     showToast('Logged out of member pass');
@@ -121,6 +176,13 @@ export default function App() {
     saveTodayLog(updated);
     const streak = loadStreak();
     setStreakCount(streak.count);
+    void syncTelegramWorkoutProgress({
+      streakDays: streak.count,
+      totalMinutes: updated.activeMinutes,
+      hydrationGlasses: updated.waterGlasses,
+      lastWorkoutTitle: workoutName,
+      lastWorkoutAt: new Date().toISOString(),
+    });
     showToast(`Workout "${workoutName}" logged to today's streak! 💪`);
   };
 
@@ -202,6 +264,18 @@ export default function App() {
             <BellRing className="w-3.5 h-3.5 text-orange-500" />
             <span>Athlete Monitor</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('telegram')}
+            className={`flex items-center space-x-1 px-3 min-h-[38px] rounded-2xl text-[11px] font-black uppercase tracking-wider transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap ${
+              activeTab === 'telegram'
+                ? 'bg-[#229ED9] text-white shadow-sm'
+                : 'liquid-glass text-slate-800 hover:bg-white'
+            }`}
+          >
+            <Send className={`w-3.5 h-3.5 -rotate-12 ${activeTab === 'telegram' ? 'text-white' : 'text-[#229ED9]'}`} />
+            <span>Telegram</span>
+          </button>
         </div>
       </div>
 
@@ -223,6 +297,12 @@ export default function App() {
             </div>
           }
         >
+          {activeTab === 'telegram' && (
+            <ErrorBoundary fallbackTitle="Telegram Bot & Admin">
+              <TelegramIntegrationView />
+            </ErrorBoundary>
+          )}
+
           {activeTab === 'github_monitor' && (
             <ErrorBoundary fallbackTitle="GitHub Monitor & AI Dispatch">
               <GitHubAthleteMonitor

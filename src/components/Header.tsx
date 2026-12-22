@@ -11,13 +11,15 @@ import {
   Layers,
   Glasses,
   Camera,
-  Zap
+  Zap,
+  Send
 } from 'lucide-react';
 import appIconImg from '../assets/images/simeon_fitness_icon_1788605387289.jpg';
 import { MemberProfile } from '../types';
 
 export type TabId = 
   | 'tips' 
+  | 'telegram'
   | 'github_monitor'
   | 'workouts' 
   | 'machines' 
@@ -48,6 +50,7 @@ export function Header({
 }: HeaderProps) {
   const navItems: { id: TabId; label: string; icon: any; isVip?: boolean; isSpecial?: boolean; badge?: string }[] = [
     { id: 'tips', label: 'Daily Tips & Wisdom', icon: BookOpen },
+    { id: 'telegram', label: 'Telegram Bot', icon: Send, badge: 'Daily Tips' },
     { id: 'github_monitor', label: 'GitHub Monitor', icon: Zap, isSpecial: true, badge: 'Live Alerts' },
     { id: 'machines', label: 'Machine Tracker', icon: Camera, badge: 'AI Live' },
     { id: 'audio_glasses', label: 'Smart Glasses Audio', icon: Glasses, badge: 'Live Hype' },

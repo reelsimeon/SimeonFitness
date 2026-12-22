@@ -3,6 +3,7 @@
   "appId": "1:828272748146:web:c364cddc0a0bc35d90c4eb",
   "apiKey": "AIzaSyCOzc3Guwa3NvdFVuDvuCZk5QyDRhBG9CU",
   "authDomain": "semiotic-dragon-jxctm.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-simeonfitnessapp-512c6c24-7420-4b12-b015-a41ac1bedafb",
   "storageBucket": "semiotic-dragon-jxctm.firebasestorage.app",
   "messagingSenderId": "828272748146",
   "measurementId": "",

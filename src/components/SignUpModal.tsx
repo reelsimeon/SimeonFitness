@@ -14,8 +14,10 @@ import {
   Calendar
 } from 'lucide-react';
 import { MemberProfile } from '../types';
+import type { TelegramUserProfile } from '../types/telegramTypes';
 import appIconImg from '../assets/images/simeon_fitness_icon_1788605387289.jpg';
 import { bluetoothAudio } from '../utils/bluetoothAudioService';
+import { TelegramSignInButton } from './TelegramSignInButton';
 
 interface SignUpModalProps {
   isOpen: boolean;
@@ -268,16 +270,31 @@ export function SignUpModal({
                 </span>
               </div>
 
-              <div>
-                <h4 className="text-2xl font-black">{currentProfile.name}</h4>
-                <p className="text-xs text-orange-100 font-medium">
-                  Goal: {goals.find(g => g.id === currentProfile.fitnessGoal)?.label}
-                </p>
-                {currentProfile.contact && (
-                  <p className="text-[11px] text-orange-200 mt-0.5">
-                    Contact: {currentProfile.contact}
-                  </p>
+              <div className="flex items-center gap-3.5">
+                {currentProfile.telegramPhotoUrl && /^https:\/\//i.test(currentProfile.telegramPhotoUrl) && (
+                  <img
+                    src={currentProfile.telegramPhotoUrl}
+                    alt={currentProfile.name}
+                    referrerPolicy="no-referrer"
+                    className="w-12 h-12 rounded-2xl object-cover border-2 border-white/50 shrink-0"
+                  />
                 )}
+                <div>
+                  <h4 className="text-2xl font-black">{currentProfile.name}</h4>
+                  {currentProfile.telegramUsername && (
+                    <p className="text-xs text-sky-100 font-bold">
+                      @{currentProfile.telegramUsername} • Telegram Verified
+                    </p>
+                  )}
+                  <p className="text-xs text-orange-100 font-medium">
+                    Goal: {goals.find(g => g.id === currentProfile.fitnessGoal)?.label}
+                  </p>
+                  {currentProfile.contact && (
+                    <p className="text-[11px] text-orange-200 mt-0.5">
+                      Contact: {currentProfile.contact}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="pt-2 border-t border-white/20 flex items-center justify-between text-xs font-semibold text-orange-100">
@@ -328,6 +345,46 @@ export function SignUpModal({
         ) : (
           /* Sign-Up Form */
           <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+              <TelegramSignInButton
+                compact
+                onSuccess={(tgUser: TelegramUserProfile) => {
+                  const mappedGoal =
+                    tgUser.preferences.fitnessGoal === 'muscle_gain' || tgUser.preferences.fitnessGoal === 'strength'
+                      ? 'muscle_gain'
+                      : tgUser.preferences.fitnessGoal === 'endurance'
+                        ? 'stamina'
+                        : tgUser.preferences.fitnessGoal === 'fat_loss'
+                          ? 'fat_loss'
+                          : 'general_health';
+                  const mappedLevel =
+                    tgUser.preferences.experienceLevel === 'advanced'
+                      ? 'Advanced'
+                      : tgUser.preferences.experienceLevel === 'intermediate'
+                        ? 'Intermediate'
+                        : 'Beginner';
+                  const profile: MemberProfile = {
+                    name: [tgUser.firstName, tgUser.lastName].filter(Boolean).join(' ') || 'Athlete',
+                    contact: tgUser.username ? `@${tgUser.username}` : undefined,
+                    fitnessGoal: mappedGoal,
+                    fitnessLevel: mappedLevel,
+                    joinedAt: tgUser.createdAt || new Date().toISOString(),
+                    telegramId: tgUser.telegramId,
+                    telegramUsername: tgUser.username,
+                    telegramPhotoUrl: tgUser.photoUrl,
+                    authProvider: 'telegram',
+                  };
+                  onSaveProfile(profile);
+                }}
+              />
+            </div>
+
+            <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <span className="h-px flex-1 bg-slate-200" />
+              <span>or register with email</span>
+              <span className="h-px flex-1 bg-slate-200" />
+            </div>
+
             <p className="text-xs text-slate-500 font-normal leading-relaxed">
               Sign up with your name and email address to automatically receive your Simeon Fitness welcome email plus fitness tips delivered twice a day (morning &amp; evening).
             </p>

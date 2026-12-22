@@ -12,7 +12,8 @@ import {
   Layers,
   X,
   Flame,
-  ChevronRight
+  ChevronRight,
+  Send
 } from 'lucide-react';
 import { TabId } from './Header';
 
@@ -36,6 +37,14 @@ export function MobileBottomNav({
   };
 
   const moreItems: { id: TabId; label: string; desc: string; icon: any; badge?: string; isSpecial?: boolean }[] = [
+    {
+      id: 'telegram',
+      label: 'Telegram Bot & Admin',
+      desc: 'Connect @SimeonfitnessappBot for daily tips & admin dashboard',
+      icon: Send,
+      badge: 'Bot',
+      isSpecial: true
+    },
     {
       id: 'equipment',
       label: 'SF Model Video Equipment Academy',

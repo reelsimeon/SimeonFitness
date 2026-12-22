@@ -71,14 +71,25 @@ export function MobileAppHeader({
           <button
             type="button"
             onClick={onOpenSignUp}
-            className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xs transition-all active:scale-95 cursor-pointer border shadow-xs ${
+            className={`w-10 h-10 rounded-2xl overflow-hidden flex items-center justify-center font-black text-xs transition-all active:scale-95 cursor-pointer border shadow-xs ${
               memberProfile
                 ? 'bg-orange-600 text-white border-orange-400'
                 : 'bg-white/75 text-slate-700 border-white hover:bg-white'
             }`}
             title={memberProfile ? `Pass: ${memberProfile.name}` : 'Member Account'}
           >
-            {memberProfile ? memberProfile.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
+            {memberProfile?.telegramPhotoUrl && /^https:\/\//i.test(memberProfile.telegramPhotoUrl) ? (
+              <img
+                src={memberProfile.telegramPhotoUrl}
+                alt={memberProfile.name}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            ) : memberProfile ? (
+              memberProfile.name.charAt(0).toUpperCase()
+            ) : (
+              <User className="w-4 h-4" />
+            )}
           </button>
         </div>
       </div>

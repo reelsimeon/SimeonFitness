@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "users": {},
+  "tips": [
+    {
+      "id": "tip_seed_morning_workout",
+      "title": "Morning Mobility & Wake-Up Flow",
+      "category": "morning_workout",
+      "message": "Rise and move with Coach Simeon! Start your morning with 60 seconds of shoulder rolls, thoracic twists, and gentle hip openers before checking your phone. Then knock out 3 rounds of 12 tempo squats to switch on circulation and focus.",
+      "coachingCue": "Keep your chest tall, exhale on every reach, and move at a smooth unhurried tempo.",
+      "durationLabel": "8 mins",
+      "mediaUrl": "/assets/gifs/morning_stretch.gif",
+      "mediaType": "gif",
+      "targetGoals": [
+        "mobility",
+        "general_fitness",
+        "fat_loss",
+        "endurance"
+      ],
+      "targetLevels": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "status": "active",
+      "createdAt": "2026-12-22T15:17:44.290Z",
+      "updatedAt": "2026-12-22T15:17:44.290Z"
+    },
+    {
+      "id": "tip_seed_afternoon_tip",
+      "title": "Midday Energy Reset: Posture & Core",
+      "category": "afternoon_tip",
+      "message": "Sitting through the afternoon drains energy fast. Stand up for 3 minutes, perform 2 sets of 10 alternating plank shoulder taps or crisp shadow boxing jabs, and pull your shoulder blades back to reset your posture.",
+      "coachingCue": "Brace your abs like a belt and keep hips square with zero rocking side to side.",
+      "durationLabel": "3 mins",
+      "mediaUrl": "/assets/gifs/abs_plank_taps.gif",
+      "mediaType": "gif",
+      "targetGoals": [
+        "fat_loss",
+        "general_fitness",
+        "strength",
+        "mobility"
+      ],
+      "targetLevels": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "status": "active",
+      "createdAt": "2026-12-22T15:17:44.290Z",
+      "updatedAt": "2026-12-22T15:17:44.290Z"
+    },
+    {
+      "id": "tip_seed_evening_stretch",
+      "title": "Evening Unwind & Sleep-Ready Stretch",
+      "category": "evening_stretch",
+      "message": "Help your muscles recover tonight. Hold a gentle hamstring fold, hip flexor stretch, and chest opener for 45 seconds per side. Slow breathing signals your nervous system to drop stress and sleep deeper.",
+      "coachingCue": "Never bounce into a stretch—sink slightly deeper on each slow exhale.",
+      "durationLabel": "6 mins",
+      "mediaUrl": "/assets/gifs/evening_stretch.gif",
+      "mediaType": "gif",
+      "targetGoals": [
+        "mobility",
+        "general_fitness",
+        "muscle_gain",
+        "strength"
+      ],
+      "targetLevels": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "status": "active",
+      "createdAt": "2026-12-22T15:17:44.290Z",
+      "updatedAt": "2026-12-22T15:17:44.290Z"
+    },
+    {
+      "id": "tip_seed_hydration",
+      "title": "Hydration Checkpoint: Fuel Every Rep",
+      "category": "hydration_reminder",
+      "message": "Even 2% dehydration cuts workout strength and sharp focus. Drink 2 full glasses of cool water right now—and aim for 1 glass before every meal plus steady sips during training. Add a pinch of sea salt after sweaty sessions.",
+      "coachingCue": "Track each glass inside the Simeon Fitness app to keep your daily hydration ring full.",
+      "durationLabel": "1 min habit",
+      "mediaUrl": "/assets/gifs/hydration_tip.gif",
+      "mediaType": "gif",
+      "targetGoals": [
+        "fat_loss",
+        "muscle_gain",
+        "strength",
+        "endurance",
+        "mobility",
+        "general_fitness"
+      ],
+      "targetLevels": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "status": "active",
+      "createdAt": "2026-12-22T15:17:44.290Z",
+      "updatedAt": "2026-12-22T15:17:44.290Z"
+    },
+    {
+      "id": "tip_seed_nutrition",
+      "title": "Smart Plate Rule: Protein, Fiber & Balance",
+      "category": "nutrition_suggestion",
+      "message": "Build your next meal around a palm-sized portion of lean protein (grilled chicken, fish, eggs, or beans), colorful vegetables, and a controlled serving of clean energy carbs like sweet potato, plantain, or brown rice.",
+      "coachingCue": "Prep your next meal right after training so you stay consistent without guessing.",
+      "durationLabel": "Daily fuel",
+      "mediaUrl": "/assets/gifs/goblet_squat.gif",
+      "mediaType": "gif",
+      "targetGoals": [
+        "muscle_gain",
+        "fat_loss",
+        "strength",
+        "general_fitness"
+      ],
+      "targetLevels": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "status": "active",
+      "createdAt": "2026-12-22T15:17:44.290Z",
+      "updatedAt": "2026-12-22T15:17:44.290Z"
+    },
+    {
+      "id": "tip_seed_motivation",
+      "title": "Consistency Beats Perfection Every Time",
+      "category": "motivation",
+      "message": "You do not need a perfect 90-minute session today. Show up for 15 focused minutes with Coach Simeon—stack your win, protect your streak, and prove to yourself that discipline never takes a day off.",
+      "coachingCue": "Start with just 2 rounds of shadow boxing or jumping jacks to build instant momentum.",
+      "durationLabel": "5 mins",
+      "mediaUrl": "/assets/gifs/shadow_box.gif",
+      "mediaType": "gif",
+      "targetGoals": [
+        "fat_loss",
+        "endurance",
+        "general_fitness",
+        "strength"
+      ],
+      "targetLevels": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "status": "active",
+      "createdAt": "2026-12-22T15:17:44.290Z",
+      "updatedAt": "2026-12-22T15:17:44.290Z"
+    },
+    {
+      "id": "tip_seed_rest_recovery",
+      "title": "Active Recovery: Box Breathing Reset",
+      "category": "rest_recovery",
+      "message": "Muscles grow during recovery, not just during lifting. Try 4 rounds of box breathing today: inhale 4 seconds, hold 4 seconds, exhale 4 seconds, hold 4 seconds. Pair it with a calm 15-minute walk.",
+      "coachingCue": "Relax your jaw and drop your shoulders away from your ears throughout every breath.",
+      "durationLabel": "4 mins",
+      "mediaUrl": "/assets/gifs/box_breathing.gif",
+      "mediaType": "gif",
+      "targetGoals": [
+        "mobility",
+        "strength",
+        "muscle_gain",
+        "endurance",
+        "general_fitness"
+      ],
+      "targetLevels": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "status": "active",
+      "createdAt": "2026-12-22T15:17:44.290Z",
+      "updatedAt": "2026-12-22T15:17:44.290Z"
+    },
+    {
+      "id": "tip_seed_personalized",
+      "title": "Strength Builder: Bent-Over Row & Press",
+      "category": "personalized_exercise",
+      "message": "Today’s Coach Simeon focus builds strong posture and upper-body power. Complete 3–4 sets of 10–12 bent-over dumbbell rows paired with 10 controlled overhead presses. Rest 60 seconds between rounds.",
+      "coachingCue": "Drive elbows toward your hips on rows and squeeze your upper back for one full second.",
+      "durationLabel": "15 mins",
+      "mediaUrl": "/assets/gifs/bent_over_row.gif",
+      "mediaType": "gif",
+      "targetGoals": [
+        "muscle_gain",
+        "strength",
+        "fat_loss"
+      ],
+      "targetLevels": [
+        "intermediate",
+        "advanced"
+      ],
+      "status": "active",
+      "createdAt": "2026-12-22T15:17:44.290Z",
+      "updatedAt": "2026-12-22T15:17:44.290Z"
+    }
+  ],
+  "announcements": [],
+  "deliveryLogs": [],
+  "uploadedDemos": [],
+  "adminCredential": null
+}

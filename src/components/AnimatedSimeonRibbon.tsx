@@ -26,7 +26,8 @@ const TAB_LABELS: Record<TabId, string> = {
   tracker: 'DAILY TRACKER',
   food: 'NAIJA NUTRITION',
   calculator: 'HEALTH CALCULATOR',
-  github_monitor: 'ATHLETE MONITOR'
+  github_monitor: 'ATHLETE MONITOR',
+  telegram: 'TELEGRAM BOT'
 };
 
 export function AnimatedSimeonRibbon({

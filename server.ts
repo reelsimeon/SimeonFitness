@@ -28,11 +28,28 @@ import {
   addOrUpdateMember,
   removeMember 
 } from "./src/services/emailScheduler";
+import { registerTelegramRoutes } from "./src/services/telegramRoutes";
+import { startTelegramScheduler } from "./src/services/telegramScheduler";
 
 dotenv.config();
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: "15mb" }));
+
+// Serve uploaded Telegram exercise demos safely with nosniff header
+const telegramUploadsDir = path.join(process.cwd(), "public", "uploads");
+app.use(
+  "/uploads",
+  (_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    next();
+  },
+  express.static(telegramUploadsDir)
+);
+
+// Register Telegram Bot, Mini App Auth, Webhook & Admin Dashboard routes
+registerTelegramRoutes(app);
+
 const PORT = 3000;
 
 // Initialize email service
@@ -2190,6 +2207,12 @@ async function startServer() {
     );
   } catch (schedErr: any) {
     console.warn("Scheduler startup warning:", schedErr.message);
+  }
+
+  try {
+    startTelegramScheduler();
+  } catch (tgErr: any) {
+    console.warn("Telegram scheduler startup warning:", tgErr.message);
   }
 
   if (process.env.NODE_ENV !== "production") {
