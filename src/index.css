@@ -1,0 +1,337 @@
+@import "tailwindcss";
+
+@keyframes marquee {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+@keyframes simeonPass {
+  0% { transform: translate3d(100%, 0, 0); }
+  100% { transform: translate3d(-100%, 0, 0); }
+}
+
+@keyframes simeonDepthPass {
+  0% { transform: translate3d(-45%, 0, 0); opacity: 0.08; }
+  50% { transform: translate3d(15%, 0, 0); opacity: 0.16; }
+  100% { transform: translate3d(65%, 0, 0); opacity: 0.08; }
+}
+
+@keyframes glassSheen {
+  0% { transform: translate3d(-120%, 0, 0) skewX(-18deg); }
+  100% { transform: translate3d(220%, 0, 0) skewX(-18deg); }
+}
+
+.animate-marquee {
+  display: inline-block;
+  animation: marquee 25s linear infinite;
+}
+
+.animate-simeon-pass {
+  display: inline-flex;
+  white-space: nowrap;
+  will-change: transform;
+  animation: simeonPass 12s linear infinite;
+}
+
+.animate-simeon-pass:hover {
+  animation-play-state: paused;
+}
+
+.animate-simeon-depth {
+  will-change: transform, opacity;
+  animation: simeonDepthPass 14s ease-in-out infinite alternate;
+}
+
+.animate-glass-sheen {
+  will-change: transform;
+  animation: glassSheen 6.5s ease-in-out infinite;
+}
+
+.font-brand-display {
+  font-family: 'Syne', 'Outfit', sans-serif;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.font-brand-kinetic {
+  font-family: 'Syne', 'Outfit', sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.text-brand-glow {
+  text-shadow: 0 4px 28px rgba(234, 88, 12, 0.35);
+}
+
+/* 2026 iPhone Clear Liquid Glass System */
+.liquid-glass {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.56) 100%);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 12px 32px -12px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.liquid-glass-dark {
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.82) 0%, rgba(9, 9, 11, 0.74) 100%);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 16px 40px -12px rgba(2, 6, 23, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.liquid-glass-capsule {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 247, 237, 0.68) 100%);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 16px 36px -10px rgba(15, 23, 42, 0.18),
+    0 4px 12px -4px rgba(234, 88, 12, 0.14),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+}
+
+@keyframes liquidOrangeGreenFlow {
+  0% {
+    background-position: 0% 50%, 100% 50%, 0% 50%;
+  }
+  50% {
+    background-position: 18% 32%, 82% 68%, 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%, 100% 50%, 0% 50%;
+  }
+}
+
+@keyframes liquidCausticSweep {
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.72;
+  }
+  55% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.liquid-glass-orange-green {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(110% 150% at 8% 12%, rgba(255, 138, 30, 0.92) 0%, rgba(249, 115, 22, 0.72) 28%, rgba(234, 88, 12, 0.25) 58%, transparent 78%),
+    radial-gradient(110% 150% at 94% 88%, rgba(16, 210, 135, 0.9) 0%, rgba(16, 185, 129, 0.68) 30%, rgba(5, 150, 105, 0.26) 60%, transparent 80%),
+    linear-gradient(118deg, rgba(194, 65, 12, 0.88) 0%, rgba(234, 88, 12, 0.68) 26%, rgba(17, 24, 39, 0.46) 50%, rgba(5, 150, 105, 0.72) 76%, rgba(4, 120, 87, 0.92) 100%);
+  background-size: 130% 130%, 130% 130%, 150% 150%;
+  animation: liquidOrangeGreenFlow 12s ease-in-out infinite;
+  backdrop-filter: blur(36px) saturate(230%) contrast(106%);
+  -webkit-backdrop-filter: blur(36px) saturate(230%) contrast(106%);
+  border: 1.5px solid rgba(255, 255, 255, 0.56);
+  box-shadow:
+    0 26px 60px -16px rgba(2, 6, 23, 0.48),
+    -14px 12px 42px -12px rgba(249, 115, 22, 0.62),
+    14px 12px 42px -12px rgba(16, 185, 129, 0.58),
+    inset 0 2px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 12px rgba(52, 211, 153, 0.42),
+    inset 2px 0 20px rgba(253, 186, 116, 0.42),
+    inset -2px 0 20px rgba(110, 231, 183, 0.36);
+}
+
+.liquid-glass-orange-green::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(172deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.14) 28%, rgba(255, 255, 255, 0.02) 48%, transparent 56%),
+    radial-gradient(80% 55% at 50% 0%, rgba(255, 255, 255, 0.32) 0%, transparent 72%),
+    radial-gradient(65% 45% at 50% 105%, rgba(167, 243, 208, 0.28) 0%, transparent 70%);
+  z-index: 1;
+}
+
+.liquid-glass-orange-green::after {
+  content: '';
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 42%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 237, 213, 0.12) 22%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(209, 250, 229, 0.16) 78%,
+    transparent 100%
+  );
+  animation: liquidCausticSweep 6.2s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes liquidScreenShimmer {
+  0% { transform: translate3d(-135%, 0, 0) skewX(-20deg); opacity: 0.0; }
+  20% { opacity: 0.55; }
+  55% { opacity: 0.35; }
+  100% { transform: translate3d(260%, 0, 0) skewX(-20deg); opacity: 0.0; }
+}
+
+.liquid-screen-surface {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(30px) saturate(195%);
+  -webkit-backdrop-filter: blur(30px) saturate(195%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 44px -14px rgba(2, 6, 23, 0.45);
+}
+
+.liquid-screen-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.04) 42%,
+    transparent 65%
+  );
+  z-index: 1;
+}
+
+.liquid-screen-surface::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 38%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 100%
+  );
+  animation: liquidScreenShimmer 7s ease-in-out infinite;
+  z-index: 2;
+}
+
+.liquid-screen-light {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.62) 100%);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.liquid-screen-light::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 32%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  animation: liquidScreenShimmer 8s ease-in-out infinite;
+  z-index: 1;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Google Sign-In Button Styles */
+.gsi-material-button {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  -webkit-appearance: none;
+  background-color: #ffffff;
+  background-image: none;
+  border: 1px solid #747775;
+  -webkit-border-radius: 20px;
+  border-radius: 20px;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+  color: #1f1f1f;
+  cursor: pointer;
+  font-family: 'Roboto', arial, sans-serif;
+  font-size: 14px;
+  height: 40px;
+  letter-spacing: 0.25px;
+  outline: none;
+  overflow: hidden;
+  padding: 0 12px;
+  position: relative;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  width: auto;
+  transition: background-color 0.218s, border-color 0.218s, box-shadow 0.218s;
+}
+
+.gsi-material-button:hover {
+  -webkit-box-shadow: 0 1px 2px 0 rgba(60, 64, 67, .30), 0 1px 3px 1px rgba(60, 64, 67, .15);
+  box-shadow: 0 1px 2px 0 rgba(60, 64, 67, .30), 0 1px 3px 1px rgba(60, 64, 67, .15);
+  background-color: #f8fafd;
+}
+
+.gsi-material-button-content-wrapper {
+  -webkit-align-items: center;
+  align-items: center;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-flex-wrap: nowrap;
+  flex-wrap: nowrap;
+  height: 100%;
+  justify-content: space-between;
+  position: relative;
+  width: 100%;
+}
+
+.gsi-material-button-icon {
+  height: 20px;
+  margin-right: 12px;
+  min-width: 20px;
+  width: 20px;
+}
+
+.gsi-material-button-contents {
+  -webkit-flex-grow: 1;
+  flex-grow: 1;
+  font-family: 'Roboto', arial, sans-serif;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}

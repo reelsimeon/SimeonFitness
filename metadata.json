@@ -1,0 +1,11 @@
+{
+  "name": "Simeon Fitness App",
+  "description": "A vibrant  fitness and daily wellness companion featuring home workouts, local nutrition tips, hydration tracking, and practical health habits.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
