@@ -67,11 +67,12 @@ export function playCelebrationChime() {
 
 import { speakWithNigerianVoice, stopNigerianSpeech } from './nigerianVoiceCoach';
 
-// Speaks text aloud using Coach Simeon's Gemini male voice (with browser male fallback)
+// Speaks text aloud using Coach Simeon's authentic Nigerian male voice (with browser male fallback)
 export function speakText(text: string, onEnd?: () => void): boolean {
   return speakWithNigerianVoice(text, {
     onEnd,
     addNaijaInflection: false,
+    volumeMultiplier: 1.0,
     voice: 'Charon'
   });
 }

@@ -400,12 +400,13 @@ class BluetoothAudioEngine {
     }
   }
 
-  // Voice Prompts inside Eyewear with Coach Simeon's Gemini Male Voice
+  // Voice Prompts inside Eyewear with Coach Simeon's Authentic Nigerian Male Voice
   public speakInEyewear(phrase: string) {
     if (!this.state.simulatedVoiceCoach) return;
+    const vol = this.state.volume <= 0 ? 0 : Math.min(1.0, Math.max(0.9, this.state.volume / 100));
     speakWithNigerianVoice(phrase, {
-      volumeMultiplier: Math.min(1.0, this.state.volume / 100),
-      addNaijaInflection: false,
+      volumeMultiplier: vol,
+      addNaijaInflection: true,
       voice: 'Charon'
     });
   }

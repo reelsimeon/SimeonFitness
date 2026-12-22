@@ -2013,8 +2013,8 @@ app.post("/api/ai/tts", async (req, res) => {
     const voice = ALLOWED_TTS_VOICES.has(requestedVoice) ? requestedVoice : "Charon";
     const style =
       typeof req.body?.style === "string" && req.body.style.trim()
-        ? req.body.style.trim().slice(0, 180)
-        : "Confident, warm, motivating athletic male fitness coach speaking clearly and naturally";
+        ? req.body.style.trim().slice(0, 260)
+        : "Speak loudly, clearly, and confidently with an authentic Nigerian male English accent from Lagos, West Africa. Deep, warm, resonant male chest voice of an energizing Nigerian fitness coach. Crisp articulation, strong projection, natural Nigerian cadence.";
 
     const cacheKey = `${voice}|${style}|${text}`;
     const cached = serverTtsCache.get(cacheKey);
