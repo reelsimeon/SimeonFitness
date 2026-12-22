@@ -211,13 +211,45 @@
   animation-play-state: paused;
 }
 
+@keyframes xmasSignTransition {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(0, 1px, 0) scale(0.92) rotate(-8deg);
+    filter: drop-shadow(0 0 2px rgba(251, 191, 36, 0.25));
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, -1.5px, 0) scale(1.16) rotate(8deg);
+    filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.55));
+  }
+  100% {
+    opacity: 0.72;
+    transform: translate3d(0, 1px, 0) scale(0.92) rotate(-8deg);
+    filter: drop-shadow(0 0 2px rgba(16, 185, 129, 0.4));
+  }
+}
+
+.animate-xmas-sign {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+  animation: xmasSignTransition 2.4s ease-in-out infinite;
+}
+
+.animate-xmas-sign-alt {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+  animation: xmasSignTransition 2.8s ease-in-out infinite reverse;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .liquid-glass-orange-green,
   .liquid-glass-orange-green::after,
   .animate-glass-sheen,
   .animate-simeon-pass,
   .animate-simeon-depth,
-  .animate-simeon-banner {
+  .animate-simeon-banner,
+  .animate-xmas-sign,
+  .animate-xmas-sign-alt {
     animation: none;
   }
 }

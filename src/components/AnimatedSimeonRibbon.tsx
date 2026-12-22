@@ -74,19 +74,26 @@ export function AnimatedSimeonRibbon({
             <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-5 bg-gradient-to-r from-white/85 to-transparent z-10" />
             <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-5 bg-gradient-to-l from-white/85 to-transparent z-10" />
 
-            <div className="animate-simeon-pass items-center space-x-6">
+            <div className="animate-simeon-pass items-center space-x-5">
+              <span aria-hidden="true" className="animate-xmas-sign text-base leading-none">🎄</span>
               <span className="font-brand-kinetic text-lg sm:text-xl font-extrabold uppercase tracking-tight bg-gradient-to-r from-slate-950 via-orange-600 to-amber-500 bg-clip-text text-transparent">
                 SIMEON FITNESS
               </span>
+              <span aria-hidden="true" className="animate-xmas-sign-alt text-sm leading-none">❄️</span>
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-700">
                 • {activeLabel} •
               </span>
+              <span aria-hidden="true" className="animate-xmas-sign text-sm leading-none">🎁</span>
               <span className="font-brand-kinetic text-lg sm:text-xl font-extrabold uppercase tracking-tight bg-gradient-to-r from-orange-600 via-slate-900 to-orange-500 bg-clip-text text-transparent">
                 SIMEON FITNESS
               </span>
+              <span aria-hidden="true" className="animate-xmas-sign-alt text-sm leading-none">⭐</span>
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-700">
                 • COACH SIMEON • PERFORMANCE TRAINING •
               </span>
+              <span aria-hidden="true" className="animate-xmas-sign text-base leading-none">🔔</span>
+              <span aria-hidden="true" className="animate-xmas-sign-alt text-sm leading-none">🎅</span>
+              <span aria-hidden="true" className="animate-xmas-sign text-sm leading-none">✨</span>
             </div>
           </div>
 
