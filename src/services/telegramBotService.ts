@@ -23,8 +23,34 @@ export function getTelegramBotUsername(): string {
   return (process.env.TELEGRAM_BOT_USERNAME?.trim() || 'SimeonfitnessappBot').replace(/^@/, '');
 }
 
+function normalizeHttpsUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      (parsed.hostname === 'www.google.com' || parsed.hostname === 'google.com') &&
+      parsed.pathname === '/url'
+    ) {
+      const target = parsed.searchParams.get('q') || parsed.searchParams.get('url');
+      if (target) {
+        return normalizeHttpsUrl(target);
+      }
+    }
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+    return trimmed.replace(/\/+$/, '');
+  } catch {
+    return trimmed.replace(/\/+$/, '');
+  }
+}
+
 export function getTelegramMiniAppUrl(): string {
-  return process.env.TELEGRAM_MINI_APP_URL?.trim() || process.env.APP_URL?.trim() || '';
+  const envMiniApp = normalizeHttpsUrl(process.env.TELEGRAM_MINI_APP_URL || '');
+  const envAppUrl = normalizeHttpsUrl(process.env.APP_URL || '');
+  if (envMiniApp && !/^https?:\/\/(www\.)?t\.me\//i.test(envMiniApp)) {
+    return envMiniApp;
+  }
+  return envAppUrl || envMiniApp;
 }
 
 export function escapeTelegramHtml(input: string): string {
