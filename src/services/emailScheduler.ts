@@ -215,8 +215,7 @@ export function loadEmailMembers(): ScheduledMember[] {
   const coachEmails = [
     process.env.COACH_ADMIN_EMAIL,
     process.env.GMAIL_ADDRESS,
-    'aondoaversimeon2@gmail.com',
-    'aondoaversimeon.business@gmail.com'
+    'aondoaversimeon2@gmail.com'
   ].filter(Boolean) as string[];
 
   coachEmails.forEach((cEmail) => {

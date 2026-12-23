@@ -94,6 +94,8 @@ interface AdminOverview {
   botConfigured: boolean;
   webhookSecretConfigured: boolean;
   schedulerRunning: boolean;
+  emailConfigured?: boolean;
+  sessionSecretConfigured?: boolean;
 }
 
 interface TelegramIntegrationViewProps {
@@ -141,6 +143,8 @@ export const TelegramIntegrationView: React.FC<TelegramIntegrationViewProps> = (
   const [memberNotice, setMemberNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [savingPrefs, setSavingPrefs] = useState(false);
   const [sendingTest, setSendingTest] = useState(false);
+  const [memberEmailInput, setMemberEmailInput] = useState('');
+  const [savingEmail, setSavingEmail] = useState(false);
 
   // Admin state
   const [adminToken, setAdminTokenState] = useState<string | null>(getTelegramAdminToken());
@@ -191,6 +195,7 @@ export const TelegramIntegrationView: React.FC<TelegramIntegrationViewProps> = (
   useEffect(() => {
     const unsub = subscribeTelegramUser((u) => {
       setUser(u);
+      if (u?.email !== undefined) setMemberEmailInput(u.email || '');
       onTelegramUserChange?.(u);
     });
     return unsub;
@@ -452,23 +457,88 @@ export const TelegramIntegrationView: React.FC<TelegramIntegrationViewProps> = (
     }
   };
 
-  const handleSendTipNow = async (tipId: string) => {
+  const handleSaveMemberEmail = async () => {
+    setMemberNotice(null);
+    setSavingEmail(true);
+    try {
+      const res = await fetch('/api/telegram/email', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...getTelegramAuthHeaders() },
+        body: JSON.stringify({ email: memberEmailInput.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setMemberNotice({ type: 'err', text: data.error || 'Could not save email.' });
+        return;
+      }
+      if (data.user) setUser(data.user);
+      setMemberNotice({
+        type: 'ok',
+        text: memberEmailInput.trim()
+          ? 'Email saved! You can now receive Coach Simeon fitness tips by email too.'
+          : 'Email removed from your Telegram profile.',
+      });
+    } finally {
+      setSavingEmail(false);
+    }
+  };
+
+  const handleSendUserTip = async (telegramId: string, channel: 'telegram' | 'email' | 'both') => {
+    setAdminNotice(null);
+    setAdminBusy(true);
+    try {
+      const res = await fetch(`/api/telegram/admin/users/${encodeURIComponent(telegramId)}/send-tip`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
+        body: JSON.stringify({ channel }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const reason = data.email?.error || data.telegram?.error || data.error || 'Failed to deliver tip.';
+        setAdminNotice({ type: 'err', text: reason });
+        return;
+      }
+      const parts: string[] = [];
+      if (data.telegram) parts.push(data.telegram.ok ? 'Telegram delivered' : `Telegram: ${data.telegram.error}`);
+      if (data.email) {
+        parts.push(
+          data.email.ok
+            ? data.email.simulated
+              ? 'Email queued (preview mode — add Gmail secrets for live inbox)'
+              : 'Email sent'
+            : `Email: ${data.email.error}`
+        );
+      }
+      setAdminNotice({ type: 'ok', text: `${data.tipTitle}: ${parts.join(' • ')}` });
+      await loadAdminOverview();
+    } finally {
+      setAdminBusy(false);
+    }
+  };
+
+  const handleSendTipNow = async (tipId: string, channel: 'telegram' | 'email' | 'both' = 'telegram') => {
     setAdminNotice(null);
     setAdminBusy(true);
     try {
       const res = await fetch(`/api/telegram/admin/tips/${encodeURIComponent(tipId)}/send-now`, {
         method: 'POST',
-        headers: { ...getAdminAuthHeaders() },
+        headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
+        body: JSON.stringify({ channel }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setAdminNotice({ type: 'err', text: data.error || 'Failed to send tip.' });
         return;
       }
-      setAdminNotice({
-        type: 'ok',
-        text: `Delivered to ${data.deliveredCount}/${data.recipientCount} opted-in users (${data.failedCount} failed).`,
-      });
+      const parts: string[] = [];
+      if (channel === 'telegram' || channel === 'both') {
+        parts.push(`Telegram: ${data.deliveredCount}/${data.recipientCount} delivered (${data.failedCount} failed)`);
+      }
+      if (channel === 'email' || channel === 'both') {
+        const simNote = data.emailSimulatedCount ? `, ${data.emailSimulatedCount} preview` : '';
+        parts.push(`Email: ${data.emailSentCount} sent${simNote}, ${data.emailFailedCount} failed`);
+      }
+      setAdminNotice({ type: 'ok', text: parts.join(' • ') });
       await loadAdminOverview();
     } finally {
       setAdminBusy(false);
@@ -817,6 +887,35 @@ export const TelegramIntegrationView: React.FC<TelegramIntegrationViewProps> = (
                       Tips Sent
                     </div>
                     <p className="text-xl font-black text-white mt-1">{user.totalMessagesSent}</p>
+                  </div>
+                </div>
+
+                {/* Optional email opt-in for dual Telegram + Email fitness tips */}
+                <div className="rounded-2xl bg-slate-950/60 border border-slate-800 p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-bold text-white">Email for Fitness Tips (Optional)</p>
+                      <p className="text-[11px] text-slate-400">
+                        Receive Coach Simeon daily tips in your inbox alongside Telegram.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="email"
+                      value={memberEmailInput}
+                      onChange={(e) => setMemberEmailInput(e.target.value)}
+                      placeholder="you@example.com"
+                      className="flex-1 min-h-[42px] rounded-xl bg-slate-900 border border-slate-700 px-3 text-sm text-white"
+                    />
+                    <button
+                      type="button"
+                      disabled={savingEmail}
+                      onClick={() => void handleSaveMemberEmail()}
+                      className="min-h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white cursor-pointer disabled:opacity-60 shrink-0"
+                    >
+                      {savingEmail ? 'Saving...' : 'Save Email'}
+                    </button>
                   </div>
                 </div>
 
@@ -1202,12 +1301,12 @@ export const TelegramIntegrationView: React.FC<TelegramIntegrationViewProps> = (
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                     {[
-                      { label: 'Total Users', value: overview.stats.totalUsers },
-                      { label: 'Opted-In', value: overview.stats.optedInUsers },
-                      { label: 'Bot Started', value: overview.stats.botStartedUsers },
+                      { label: 'Signed-In Users', value: overview.stats.totalUsers },
+                      { label: 'Total Logins', value: overview.stats.totalLogins ?? overview.stats.totalUsers },
+                      { label: 'Opted-In (TG)', value: overview.stats.optedInUsers },
+                      { label: 'Emails Saved', value: overview.stats.emailUsersCount ?? 0 },
                       { label: 'Delivered (24h)', value: overview.stats.last24hDelivered },
                       { label: 'Delivery Rate', value: `${overview.stats.deliveryRate}%` },
-                      { label: 'Blocked / Rate-Lim', value: `${overview.stats.blockedUsers} / ${overview.stats.rateLimitedCount}` },
                     ].map((kpi) => (
                       <div
                         key={kpi.label}
@@ -1219,13 +1318,37 @@ export const TelegramIntegrationView: React.FC<TelegramIntegrationViewProps> = (
                     ))}
                   </div>
 
+                  {/* Secret Keys & Service Readiness (never exposes secret values) */}
+                  <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-2.5">
+                    <p className="text-xs font-bold text-white">Telegram &amp; Delivery Secret Readiness</p>
+                    <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
+                      {[
+                        { label: 'Bot Token', ok: overview.botConfigured },
+                        { label: 'Webhook Secret', ok: overview.webhookSecretConfigured },
+                        { label: 'Session Secret', ok: Boolean(overview.sessionSecretConfigured) },
+                        { label: 'Scheduler', ok: overview.schedulerRunning },
+                        { label: 'Email Service', ok: Boolean(overview.emailConfigured) },
+                      ].map((item) => (
+                        <span
+                          key={item.label}
+                          className={`px-2.5 py-1 rounded-lg border ${
+                            item.ok
+                              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                              : 'bg-amber-500/15 text-amber-200 border-amber-500/35'
+                          }`}
+                        >
+                          {item.label}: {item.ok ? 'Ready' : 'Optional / Missing'}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
                   <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
                     <div className="text-xs text-slate-300 space-y-0.5">
                       <p className="font-bold text-white">Scheduler Controls</p>
                       <p>
-                        Bot token: {overview.botConfigured ? 'Connected' : 'Missing'} • Webhook secret:{' '}
-                        {overview.webhookSecretConfigured ? 'Configured' : 'Missing'} • Scheduler:{' '}
-                        {overview.schedulerRunning ? 'Running (every minute)' : 'Stopped'}
+                        Bot: @{overview.botUsername} • Blocked: {overview.stats.blockedUsers} • Rate-Limited:{' '}
+                        {overview.stats.rateLimitedCount} • Emails Sent: {overview.stats.totalEmailsSent ?? 0}
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -1341,12 +1464,34 @@ export const TelegramIntegrationView: React.FC<TelegramIntegrationViewProps> = (
                               <p className="text-[11px] text-slate-400">
                                 {u.preferences.notificationTime} ({u.preferences.timezone}) •{' '}
                                 {u.preferences.fitnessGoal.replace(/_/g, ' ')} •{' '}
+                                Logins: {u.loginCount || 1} ({(u.lastAuthMethod || 'mini_app').replace('_', ' ')}) •{' '}
                                 {u.botStarted ? 'Bot started' : 'Bot not started'}
-                                {u.botBlocked ? ' • BLOCKED' : ''} • Sent: {u.totalMessagesSent}
+                                {u.botBlocked ? ' • BLOCKED' : ''} • TG Sent: {u.totalMessagesSent}
+                                {u.email ? ` • Email: ${u.email} (${u.totalEmailsSent || 0} sent)` : ' • No email'}
+                              </p>
+                              <p className="text-[10px] text-slate-500">
+                                Last sign-in: {new Date(u.lastLoginAt).toLocaleString()}
                               </p>
                             </div>
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={adminBusy || !u.botStarted || u.botBlocked}
+                              onClick={() => void handleSendUserTip(u.telegramId, 'telegram')}
+                              className="min-h-[34px] px-2.5 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-500/35 text-[11px] font-bold cursor-pointer disabled:opacity-40"
+                            >
+                              Send TG
+                            </button>
+                            <button
+                              type="button"
+                              disabled={adminBusy || !u.email}
+                              onClick={() => void handleSendUserTip(u.telegramId, 'email')}
+                              className="min-h-[34px] px-2.5 rounded-xl bg-orange-500/20 text-orange-300 border border-orange-500/35 text-[11px] font-bold cursor-pointer disabled:opacity-40"
+                              title={u.email ? `Send tip to ${u.email}` : 'User has not added an email'}
+                            >
+                              Send Email
+                            </button>
                             <select
                               value={u.subscriptionStatus}
                               onChange={(e) =>
@@ -1579,10 +1724,27 @@ export const TelegramIntegrationView: React.FC<TelegramIntegrationViewProps> = (
                           <div className="flex flex-wrap gap-1.5 pt-1">
                             <button
                               type="button"
-                              onClick={() => void handleSendTipNow(tip.id)}
-                              className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold cursor-pointer"
+                              disabled={adminBusy}
+                              onClick={() => void handleSendTipNow(tip.id, 'telegram')}
+                              className="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold cursor-pointer disabled:opacity-50"
                             >
-                              Send Now
+                              Send TG
+                            </button>
+                            <button
+                              type="button"
+                              disabled={adminBusy}
+                              onClick={() => void handleSendTipNow(tip.id, 'email')}
+                              className="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-300 text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                            >
+                              Send Email
+                            </button>
+                            <button
+                              type="button"
+                              disabled={adminBusy}
+                              onClick={() => void handleSendTipNow(tip.id, 'both')}
+                              className="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                            >
+                              Send Both
                             </button>
                             <button
                               type="button"

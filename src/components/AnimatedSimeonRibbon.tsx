@@ -1,12 +1,3 @@
-import { useState } from 'react';
-import {
-  MessageCircle,
-  Mail,
-  Send,
-  Copy,
-  Check,
-  X
-} from 'lucide-react';
 import { TabId } from './Header';
 
 interface AnimatedSimeonRibbonProps {
@@ -29,20 +20,9 @@ const TAB_LABELS: Record<TabId, string> = {
 };
 
 export function AnimatedSimeonRibbon({
-  activeTab,
-  onToast
+  activeTab
 }: AnimatedSimeonRibbonProps) {
-  const [isContactOpen, setIsContactOpen] = useState(false);
-  const [copiedEmail, setCopiedEmail] = useState(false);
-
   const activeLabel = TAB_LABELS[activeTab] || 'SIMEON FITNESS';
-
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText('aondoaversimeon.business@gmail.com');
-    setCopiedEmail(true);
-    onToast?.('Copied Coach Simeon email to clipboard');
-    setTimeout(() => setCopiedEmail(false), 2200);
-  };
 
   const renderChristmasMarqueeSegment = (ariaHidden = false) => (
     <div
@@ -88,8 +68,8 @@ export function AnimatedSimeonRibbon({
           className="pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/75 to-transparent animate-glass-sheen z-10"
         />
 
-        {/* Foreground Seamless Continuous Christmas Marquee + Contact Button */}
-        <div className="relative z-10 flex items-center justify-between gap-2 min-h-[52px] pl-2 pr-1.5 py-1.5">
+        {/* Full-Width Seamless Continuous Christmas Marquee */}
+        <div className="relative z-10 flex items-center min-h-[48px] px-2 py-1.5">
           <div className="flex-1 min-w-0 overflow-hidden relative flex items-center h-9">
             {/* Soft edge fade masks so wordmark & decorations enter & exit cleanly */}
             <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-5 bg-gradient-to-r from-white/90 to-transparent z-10" />
@@ -100,81 +80,8 @@ export function AnimatedSimeonRibbon({
               {renderChristmasMarqueeSegment(true)}
             </div>
           </div>
-
-          {/* Persistent Quick Contact Trigger */}
-          <button
-            type="button"
-            onClick={() => setIsContactOpen((prev) => !prev)}
-            className={`shrink-0 inline-flex items-center space-x-1.5 px-3 min-h-[38px] rounded-2xl text-[11px] font-black uppercase tracking-wider transition-all active:scale-95 cursor-pointer whitespace-nowrap border ${
-              isContactOpen
-                ? 'bg-slate-950 text-orange-300 border-slate-800 shadow-sm'
-                : 'bg-gradient-to-r from-red-600 via-orange-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white border-white/50 shadow-xs'
-            }`}
-            title="Contact Coach Simeon from any interface"
-          >
-            {isContactOpen ? (
-              <X className="w-3.5 h-3.5" />
-            ) : (
-              <MessageCircle className="w-3.5 h-3.5" />
-            )}
-            <span>Contact</span>
-          </button>
         </div>
       </div>
-
-      {/* Direct Contact Drawer (Pure Contact — no duplicated app tab navigation) */}
-      {isContactOpen && (
-        <div className="absolute left-3.5 right-3.5 top-full mt-1 z-50 rounded-2xl border border-white/90 bg-white/95 backdrop-blur-2xl p-3 space-y-2.5 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.28)]">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="text-[11px] font-black uppercase tracking-wider text-slate-900 font-brand-kinetic">
-                Coach Simeon Direct Contact
-              </p>
-              <p className="text-[10px] text-slate-600">
-                Active View: <strong className="text-orange-600">{activeLabel}</strong>
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-bold cursor-pointer transition-colors"
-            >
-              {copiedEmail ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-orange-600" />}
-              <span>{copiedEmail ? 'Copied Email' : 'Copy Email'}</span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-3 gap-1.5">
-            <a
-              href={`https://wa.me/2349033333333?text=${encodeURIComponent(`Hello Coach Simeon! Reaching out from Simeon Fitness (${activeLabel}).`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center space-x-1.5 min-h-[40px] px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black transition-colors"
-            >
-              <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>WhatsApp</span>
-            </a>
-
-            <a
-              href="https://t.me/SimeonfitnessappBot"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center space-x-1.5 min-h-[40px] px-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-black transition-colors"
-            >
-              <Send className="w-3.5 h-3.5 shrink-0" />
-              <span>Telegram</span>
-            </a>
-
-            <a
-              href={`mailto:aondoaversimeon.business@gmail.com?subject=${encodeURIComponent(`Simeon Fitness Inquiry (${activeLabel})`)}`}
-              className="flex items-center justify-center space-x-1.5 min-h-[40px] px-2 rounded-xl bg-slate-900 hover:bg-black text-white text-[11px] font-black transition-colors"
-            >
-              <Mail className="w-3.5 h-3.5 shrink-0 text-orange-400" />
-              <span>Email</span>
-            </a>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

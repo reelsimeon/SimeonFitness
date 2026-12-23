@@ -1,9 +1,9 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Search, Sparkles, Shuffle, Bookmark, CheckCircle2, ShieldCheck, Dumbbell, Droplets, UtensilsCrossed, Moon, Brain, Quote, ChevronLeft, ChevronRight, Volume2 } from 'lucide-react';
 import { FitnessTip, TipCategory } from '../types';
 import { FITNESS_TIPS, CATEGORY_LABELS, DAILY_CHALLENGES } from '../data/tipsData';
 import { TipCard } from './TipCard';
-import { speakText, stopSpeaking } from '../utils/audioUtils';
+import { prefetchSpeech, speakText, stopSpeaking } from '../utils/audioUtils';
 import { AnimatedFitnessModel } from './AnimatedFitnessModel';
 import { DailyFitnessGuideView } from './DailyFitnessGuideView';
 
@@ -141,6 +141,22 @@ export function DailyTipsView({
       speakText(text, () => setActiveReadingId(null));
     }
   };
+
+  // Pre-warm audio cache for today's quote & featured tip so tapping Listen starts instantaneously
+  useEffect(() => {
+    const t1 = window.setTimeout(() => {
+      prefetchSpeech(`${activeQuote.quote} — Coach Simeon`);
+    }, 600);
+    const t2 = window.setTimeout(() => {
+      prefetchSpeech(
+        `Today's featured tip: ${tipOfTheDay.title}. ${tipOfTheDay.summary}. Action step: ${tipOfTheDay.actionItem}`
+      );
+    }, 1800);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [activeQuote.quote, tipOfTheDay.title, tipOfTheDay.summary, tipOfTheDay.actionItem]);
 
   return (
     <div className="space-y-6 w-full mx-auto px-0.5 sm:px-2 py-2">

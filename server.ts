@@ -1542,7 +1542,7 @@ app.get("/api/email/status", (_req, res) => {
 app.post("/api/email/test", async (req, res) => {
   try {
     const { targetEmail } = req.body;
-    const recipient = targetEmail || process.env.COACH_ADMIN_EMAIL || process.env.GMAIL_ADDRESS || 'aondoaversimeon.business@gmail.com';
+    const recipient = targetEmail || process.env.COACH_ADMIN_EMAIL || process.env.GMAIL_ADDRESS || 'aondoaversimeon2@gmail.com';
 
     const testSubject = `Simeon Fitness App — Email Delivery Check`;
     const testHtml = `
@@ -1988,10 +1988,11 @@ function getAudioAi(): GoogleGenAI | null {
   return audioAiClient;
 }
 
-const ALLOWED_TTS_VOICES = new Set(["Charon", "Fenrir", "Puck", "Kore", "Zephyr"]);
-const SERVER_TTS_CACHE_LIMIT = 50;
+const ALLOWED_TTS_VOICES = new Set(["Charon", "Fenrir"]);
+const SERVER_TTS_CACHE_LIMIT = 120;
 let cachedWorkingTtsLanguage: string | null = null;
 const serverTtsCache = new Map<string, { audioBase64: string; mimeType: string; voice: string; language?: string }>();
+const inFlightServerTts = new Map<string, Promise<{ audioBase64: string; mimeType: string; voice: string; language: string }>>();
 
 function cacheTtsResult(key: string, value: { audioBase64: string; mimeType: string; voice: string; language?: string }) {
   if (serverTtsCache.size >= SERVER_TTS_CACHE_LIMIT) {
@@ -2001,7 +2002,44 @@ function cacheTtsResult(key: string, value: { audioBase64: string; mimeType: str
   serverTtsCache.set(key, value);
 }
 
-// Route: Gemini Male Voice Coach TTS (default voice: Charon)
+// Public backend social contacts configuration (no personal/business email exposed)
+app.get("/api/config/contacts", (_req, res) => {
+  const facebookHandle = (process.env.SOCIAL_FACEBOOK_HANDLE || "facebooksimeon").replace(/^@/, "");
+  const tiktokHandle = (process.env.SOCIAL_TIKTOK_HANDLE || "reelsimeon").replace(/^@/, "");
+  const telegramHandle = (process.env.SOCIAL_TELEGRAM_HANDLE || "simeonfitness").replace(/^@/, "");
+  const whatsappNumber = (process.env.SOCIAL_WHATSAPP_NUMBER || "2349033333333").replace(/[^0-9]/g, "");
+
+  res.json({
+    contacts: [
+      {
+        id: "facebook",
+        name: "Facebook",
+        handle: `@${facebookHandle}`,
+        url: `https://facebook.com/${facebookHandle}`,
+      },
+      {
+        id: "tiktok",
+        name: "TikTok",
+        handle: `@${tiktokHandle}`,
+        url: `https://tiktok.com/@${tiktokHandle}`,
+      },
+      {
+        id: "telegram",
+        name: "Telegram",
+        handle: `@${telegramHandle}`,
+        url: `https://t.me/${telegramHandle}`,
+      },
+      {
+        id: "whatsapp",
+        name: "WhatsApp",
+        handle: "WhatsApp",
+        url: `https://wa.me/${whatsappNumber}`,
+      },
+    ],
+  });
+});
+
+// Route: Gemini Male-Only Voice Coach TTS (strictly Charon / Fenrir Nigerian English en-NG)
 app.post("/api/ai/tts", async (req, res) => {
   try {
     const rawText = typeof req.body?.text === "string" ? req.body.text.trim() : "";
@@ -2011,6 +2049,7 @@ app.post("/api/ai/tts", async (req, res) => {
     const text = rawText.length > 700 ? `${rawText.slice(0, 697)}...` : rawText;
 
     const requestedVoice = typeof req.body?.voice === "string" ? req.body.voice.trim() : "Charon";
+    // Strictly lock to deep male voices only (never allow female voices)
     const voice = ALLOWED_TTS_VOICES.has(requestedVoice) ? requestedVoice : "Charon";
     const style =
       typeof req.body?.style === "string" && req.body.style.trim()
@@ -2030,6 +2069,19 @@ app.post("/api/ai/tts", async (req, res) => {
       });
     }
 
+    const existingPromise = inFlightServerTts.get(cacheKey);
+    if (existingPromise) {
+      const result = await existingPromise;
+      return res.json({
+        success: true,
+        cached: true,
+        mimeType: result.mimeType,
+        voice: result.voice,
+        language: result.language,
+        audioBase64: result.audioBase64,
+      });
+    }
+
     const client = getAudioAi();
     if (!client) {
       return res.status(501).json({
@@ -2042,71 +2094,78 @@ app.post("/api/ai/tts", async (req, res) => {
       ? [cachedWorkingTtsLanguage]
       : ["en-NG", "en-US"];
 
-    let interaction: any = null;
-    let lastErr: any = null;
-    for (const lang of preferredLanguages) {
-      try {
-        interaction = await client.interactions.create({
-          model: "gemini-3.8-flash-lite-tts",
-          input: [
-            {
-              type: "text",
-              text,
-              annotations: [
+    const synthesisPromise = (async () => {
+      let interaction: any = null;
+      let lastErr: any = null;
+      for (const lang of preferredLanguages) {
+        try {
+          interaction = await client.interactions.create({
+            model: "gemini-3.8-flash-lite-tts",
+            input: [
+              {
+                type: "text",
+                text,
+                annotations: [
+                  {
+                    type: "speech_metadata",
+                    style,
+                  },
+                ],
+              },
+            ],
+            response_format: { type: "audio" },
+            generation_config: {
+              speech_config: [
                 {
-                  type: "speech_metadata",
-                  style,
+                  language: lang,
+                  voice,
                 },
               ],
             },
-          ],
-          response_format: { type: "audio" },
-          generation_config: {
-            speech_config: [
-              {
-                language: lang,
-                voice,
-              },
-            ],
-          },
-        } as any);
-        cachedWorkingTtsLanguage = lang;
-        lastErr = null;
-        break;
-      } catch (e: any) {
-        lastErr = e;
-        const code = Number(e?.status || e?.code);
-        if (lang === "en-NG" && (code === 400 || code === 422 || String(e?.message || "").toLowerCase().includes("language"))) {
-          continue;
+          } as any);
+          cachedWorkingTtsLanguage = lang;
+          lastErr = null;
+          break;
+        } catch (e: any) {
+          lastErr = e;
+          const code = Number(e?.status || e?.code);
+          if (lang === "en-NG" && (code === 400 || code === 422 || String(e?.message || "").toLowerCase().includes("language"))) {
+            continue;
+          }
+          throw e;
         }
-        throw e;
       }
-    }
-    if (lastErr) throw lastErr;
+      if (lastErr) throw lastErr;
 
-    const outputAudio = (interaction as any)?.output_audio;
-    if (!outputAudio?.data) {
-      return res.status(502).json({
-        success: false,
-        error: "Gemini TTS returned no audio output.",
+      const outputAudio = (interaction as any)?.output_audio;
+      if (!outputAudio?.data) {
+        throw Object.assign(new Error("Gemini TTS returned no audio output."), { status: 502 });
+      }
+
+      const mimeType = outputAudio.mime_type || "audio/wav";
+      const usedLang = cachedWorkingTtsLanguage || "en-NG";
+      const result = { audioBase64: outputAudio.data, mimeType, voice, language: usedLang };
+      cacheTtsResult(cacheKey, result);
+      return result;
+    })();
+
+    inFlightServerTts.set(cacheKey, synthesisPromise);
+    try {
+      const result = await synthesisPromise;
+      return res.json({
+        success: true,
+        cached: false,
+        mimeType: result.mimeType,
+        voice: result.voice,
+        language: result.language,
+        audioBase64: result.audioBase64,
       });
+    } finally {
+      inFlightServerTts.delete(cacheKey);
     }
-
-    const mimeType = outputAudio.mime_type || "audio/wav";
-    const usedLang = cachedWorkingTtsLanguage || "en-NG";
-    cacheTtsResult(cacheKey, { audioBase64: outputAudio.data, mimeType, voice, language: usedLang });
-
-    return res.json({
-      success: true,
-      cached: false,
-      mimeType,
-      voice,
-      language: usedLang,
-      audioBase64: outputAudio.data,
-    });
   } catch (err: any) {
     const status = Number(err?.status || err?.code);
-    const httpStatus = status === 429 || status === 401 || status === 403 || status === 400 ? status : 500;
+    const httpStatus = status === 429 || status === 401 || status === 403 || status === 400 || status === 502 ? status : 500;
     console.warn("Gemini TTS route error:", httpStatus, err?.message || err);
     return res.status(httpStatus).json({
       success: false,

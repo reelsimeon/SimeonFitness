@@ -86,6 +86,11 @@ export interface TelegramUserProfile {
   lastSentLocalDate?: string;
   lastTipIdSent?: string;
   totalMessagesSent: number;
+  email?: string;
+  loginCount?: number;
+  lastAuthMethod?: 'mini_app' | 'widget' | 'bot_start';
+  totalEmailsSent?: number;
+  lastEmailSentAt?: string;
   createdAt: string;
   lastLoginAt: string;
   adminNotes?: string;
@@ -130,7 +135,8 @@ export interface TelegramDeliveryLog {
   telegramId: string;
   userDisplayName: string;
   username?: string;
-  kind: 'daily_tip' | 'announcement' | 'test_tip' | 'bot_reply';
+  kind: 'daily_tip' | 'announcement' | 'test_tip' | 'bot_reply' | 'email_tip';
+  channel?: 'telegram' | 'email';
   refId?: string;
   title: string;
   status:
@@ -139,7 +145,8 @@ export interface TelegramDeliveryLog {
     | 'rate_limited'
     | 'failed'
     | 'skipped_not_started'
-    | 'skipped_expired';
+    | 'skipped_expired'
+    | 'simulated';
   httpStatus?: number;
   errorMessage?: string;
   retryAfterSec?: number;
@@ -152,6 +159,9 @@ export interface TelegramDeliveryStats {
   botStartedUsers: number;
   blockedUsers: number;
   expiredSubscriptions: number;
+  emailUsersCount?: number;
+  totalLogins?: number;
+  totalEmailsSent?: number;
   totalAttempts: number;
   deliveredCount: number;
   failedCount: number;
@@ -180,4 +190,6 @@ export interface TelegramIntegrationStatus {
   adminConfigured: boolean;
   needsAdminSetup: boolean;
   schedulerRunning: boolean;
+  emailConfigured?: boolean;
+  sessionSecretConfigured?: boolean;
 }

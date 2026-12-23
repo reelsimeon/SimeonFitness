@@ -65,14 +65,26 @@ export function playCelebrationChime() {
   }
 }
 
-import { speakWithNigerianVoice, stopNigerianSpeech } from './nigerianVoiceCoach';
+import {
+  prefetchNigerianVoice,
+  speakWithNigerianVoice,
+  stopNigerianSpeech
+} from './nigerianVoiceCoach';
 
-// Speaks text aloud using Coach Simeon's authentic Nigerian male voice (with browser male fallback)
+// Speaks text aloud using Coach Simeon's authentic Nigerian male voice ONLY
 export function speakText(text: string, onEnd?: () => void): boolean {
   return speakWithNigerianVoice(text, {
     onEnd,
     addNaijaInflection: false,
     volumeMultiplier: 1.0,
+    voice: 'Charon'
+  });
+}
+
+// Silently pre-warms audio cache so tapping Listen plays instantaneously
+export function prefetchSpeech(text: string): void {
+  prefetchNigerianVoice(text, {
+    addNaijaInflection: false,
     voice: 'Charon'
   });
 }

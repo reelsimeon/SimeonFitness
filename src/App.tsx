@@ -30,7 +30,6 @@ import { MobileAppHeader } from './components/MobileAppHeader';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { ShareModal } from './components/ShareModal';
 import { SignUpModal } from './components/SignUpModal';
-import { SocialContactBar } from './components/SocialContactBar';
 import { AnimatedSimeonRibbon } from './components/AnimatedSimeonRibbon';
 import { MemberProfile } from './types';
 import { 
@@ -310,11 +309,6 @@ export default function App() {
             <HealthCalculator />
           )}
         </Suspense>
-
-        {/* Social Media & Direct Contact Bar */}
-        <div className="pt-6 pb-2">
-          <SocialContactBar onToast={showToast} />
-        </div>
 
         {/* Mobile Brand Footer */}
         <div className="pt-4 pb-8 text-center border-t border-orange-200/60 mt-4 space-y-1">

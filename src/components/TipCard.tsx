@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Bookmark, BookmarkCheck, Volume2, Square, Share2, Check, Sparkles, MapPin, Tag } from 'lucide-react';
 import { FitnessTip } from '../types';
-import { speakText, stopSpeaking } from '../utils/audioUtils';
+import { prefetchSpeech, speakText, stopSpeaking } from '../utils/audioUtils';
 
 interface TipCardProps {
   key?: string;
@@ -22,13 +22,18 @@ export function TipCard({
   const [copied, setCopied] = useState(false);
   const isReading = activeReadingId === tip.id;
 
+  const textToRead = `${tip.title}. ${tip.summary}. Here is the detailed advice: ${tip.detailedAdvice}. Today's action step: ${tip.actionItem}`;
+
+  const handleWarmAudio = () => {
+    prefetchSpeech(textToRead);
+  };
+
   const handleSpeak = () => {
     if (isReading) {
       stopSpeaking();
       setActiveReadingId(null);
     } else {
       setActiveReadingId(tip.id);
-      const textToRead = `${tip.title}. ${tip.summary}. Here is the detailed advice: ${tip.detailedAdvice}. Today's action step: ${tip.actionItem}`;
       speakText(textToRead, () => {
         setActiveReadingId(null);
       });
@@ -73,6 +78,8 @@ export function TipCard({
             <button
               id={`read-tip-${tip.id}`}
               onClick={handleSpeak}
+              onPointerEnter={handleWarmAudio}
+              onTouchStart={handleWarmAudio}
               className={`p-2 rounded-xl transition-colors text-xs flex items-center font-bold ${
                 isReading 
                   ? 'bg-emerald-500 text-white shadow-xs' 

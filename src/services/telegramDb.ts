@@ -417,12 +417,18 @@ export function upsertTelegramUser(input: {
   photoUrl?: string;
   languageCode?: string;
   markBotStarted?: boolean;
+  authMethod?: 'mini_app' | 'widget' | 'bot_start';
+  email?: string;
 }): TelegramUserProfile {
   const db = ensureLoaded();
   const id = String(input.telegramId).trim();
   const now = new Date().toISOString();
   const safePhoto =
     input.photoUrl && /^https:\/\//i.test(input.photoUrl) ? input.photoUrl : undefined;
+  const cleanEmail =
+    typeof input.email === 'string' && input.email.trim()
+      ? input.email.trim().toLowerCase().slice(0, 160)
+      : undefined;
   const existing = db.users[id];
 
   if (existing) {
@@ -431,11 +437,18 @@ export function upsertTelegramUser(input: {
     if (input.username !== undefined) existing.username = input.username || undefined;
     if (safePhoto) existing.photoUrl = safePhoto;
     if (input.languageCode !== undefined) existing.languageCode = input.languageCode || undefined;
+    if (cleanEmail) existing.email = cleanEmail;
+    if (input.authMethod) existing.lastAuthMethod = input.authMethod;
     if (input.markBotStarted) {
       existing.botStarted = true;
       existing.botStartedAt = existing.botStartedAt || now;
       existing.botBlocked = false;
       existing.botBlockedAt = undefined;
+    }
+    if (input.authMethod === 'mini_app' || input.authMethod === 'widget') {
+      existing.loginCount = (existing.loginCount || 1) + 1;
+    } else if (!existing.loginCount) {
+      existing.loginCount = 1;
     }
     existing.lastLoginAt = now;
     void schedulePersist();
@@ -449,6 +462,10 @@ export function upsertTelegramUser(input: {
     username: input.username || undefined,
     photoUrl: safePhoto,
     languageCode: input.languageCode || undefined,
+    email: cleanEmail,
+    loginCount: 1,
+    lastAuthMethod: input.authMethod || (input.markBotStarted ? 'bot_start' : 'mini_app'),
+    totalEmailsSent: 0,
     botStarted: Boolean(input.markBotStarted),
     botStartedAt: input.markBotStarted ? now : undefined,
     botBlocked: false,
@@ -557,6 +574,27 @@ export function markUserBotBlocked(telegramId: string): void {
   user.botBlocked = true;
   user.botBlockedAt = new Date().toISOString();
   user.preferences.optedIn = false;
+  void schedulePersist();
+}
+
+export function updateTelegramUserEmail(
+  telegramId: string,
+  email: string | null
+): TelegramUserProfile | null {
+  const db = ensureLoaded();
+  const user = db.users[String(telegramId).trim()];
+  if (!user) return null;
+  user.email = email && email.trim() ? email.trim().toLowerCase().slice(0, 160) : undefined;
+  void schedulePersist();
+  return { ...user };
+}
+
+export function markUserEmailSent(telegramId: string): void {
+  const db = ensureLoaded();
+  const user = db.users[String(telegramId).trim()];
+  if (!user) return;
+  user.totalEmailsSent = (user.totalEmailsSent || 0) + 1;
+  user.lastEmailSentAt = new Date().toISOString();
   void schedulePersist();
 }
 
@@ -722,11 +760,17 @@ export function getDeliveryStats(): TelegramDeliveryStats {
   let botStartedUsers = 0;
   let blockedUsers = 0;
   let expiredSubscriptions = 0;
+  let emailUsersCount = 0;
+  let totalLogins = 0;
+  let totalEmailsSent = 0;
 
   for (const u of users) {
     if (u.botStarted) botStartedUsers += 1;
     if (u.botBlocked) blockedUsers += 1;
     if (u.preferences.optedIn && !u.preferences.paused && !u.botBlocked) optedInUsers += 1;
+    if (u.email && u.email.includes('@')) emailUsersCount += 1;
+    totalLogins += u.loginCount || 1;
+    totalEmailsSent += u.totalEmailsSent || 0;
     const isExpiredStatus = u.subscriptionStatus === 'expired';
     const isPastExpiry = Boolean(
       u.subscriptionExpiresAt && new Date(u.subscriptionExpiresAt).getTime() < now
@@ -762,6 +806,9 @@ export function getDeliveryStats(): TelegramDeliveryStats {
     botStartedUsers,
     blockedUsers,
     expiredSubscriptions,
+    emailUsersCount,
+    totalLogins,
+    totalEmailsSent,
     totalAttempts,
     deliveredCount,
     failedCount,

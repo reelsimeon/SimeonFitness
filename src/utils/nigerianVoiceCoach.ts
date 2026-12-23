@@ -10,8 +10,9 @@
 export const DEFAULT_NIGERIAN_MALE_STYLE =
   'Speak loudly, clearly, and confidently with an authentic Nigerian male English accent from Lagos, West Africa. Deep, warm, resonant male chest voice of an energizing Nigerian fitness coach. Crisp articulation, strong projection, natural Nigerian cadence and warmth.';
 
-const TTS_CACHE_LIMIT = 40;
+const TTS_CACHE_LIMIT = 80;
 const ttsArrayBufferCache = new Map<string, { buffer: ArrayBuffer; mimeType: string }>();
+const inFlightTtsRequests = new Map<string, Promise<{ buffer: ArrayBuffer; mimeType: string }>>();
 
 let sharedAudioCtx: AudioContext | null = null;
 let activeBufferSource: AudioBufferSourceNode | null = null;
@@ -77,6 +78,8 @@ export function unlockNigerianAudio(): void {
 
 const FEMALE_VOICE_HINTS = [
   'female',
+  'woman',
+  'girl',
   'zira',
   'samantha',
   'victoria',
@@ -101,11 +104,109 @@ const FEMALE_VOICE_HINTS = [
   'neerja',
   'serena',
   'kate',
+  'linda',
+  'mary',
+  'nancy',
+  'sarah',
+  'laura',
+  'cathy',
+  'ellen',
+  'anna',
+  'nicole',
+  'paula',
+  'helen',
+  'rachel',
+  'emily',
+  'michelle',
+  'jennifer',
+  'jessica',
+  'melissa',
+  'stephanie',
+  'rebecca',
+  'amanda',
+  'sylvia',
+  'grace',
+  'cynthia',
+  'abigail',
+  'eva',
+  'chloe',
+  'lily',
+  'mia',
+  'sophia',
+  'zoey',
+  'nora',
+  'kore',
+  'zephyr',
+  'aoede',
+  'leda',
+  'charlotte',
+  'alice',
+  'clara',
+  'maya',
+  'siri',
+  'google us english',
+  'google uk english female',
+  'shelley',
+  'sandy',
+  'flo',
+  'grandma',
+];
+
+const MALE_VOICE_HINTS = [
+  'abeo',
+  'charon',
+  'fenrir',
+  'male',
+  'man',
+  'david',
+  'guy',
+  'george',
+  'daniel',
+  'oliver',
+  'aaron',
+  'arthur',
+  'ryan',
+  'james',
+  'brian',
+  'mark',
+  'thomas',
+  'luke',
+  'eric',
+  'christopher',
+  'michael',
+  'robert',
+  'john',
+  'william',
+  'richard',
+  'joseph',
+  'charles',
+  'paul',
+  'andrew',
+  'kevin',
+  'jason',
+  'matthew',
+  'anthony',
+  'stephen',
+  'alex',
+  'fred',
+  'rishi',
+  'grandpa',
+  'eddy',
+  'reed',
+  'rocko',
+  'albert',
+  'google uk english male',
 ];
 
 function isLikelyFemale(name: string): boolean {
   const lower = name.toLowerCase();
+  if (lower.includes('male') && !lower.includes('female')) return false;
   return FEMALE_VOICE_HINTS.some((hint) => lower.includes(hint));
+}
+
+function isLikelyMale(name: string): boolean {
+  const lower = name.toLowerCase();
+  return MALE_VOICE_HINTS.some((hint) => lower.includes(hint)) && !isLikelyFemale(name);
 }
 
 export function getNigerianMaleVoice(): SpeechSynthesisVoice | null {
@@ -149,49 +250,26 @@ export function getNigerianMaleVoice(): SpeechSynthesisVoice | null {
     return africanMale;
   }
 
-  // 3. Deep resonant English male voice fallback
-  const maleKeywords = [
-    'abeo',
-    'charon',
-    'fenrir',
-    'male',
-    'david',
-    'guy',
-    'george',
-    'daniel',
-    'oliver',
-    'aaron',
-    'arthur',
-    'ryan',
-    'james',
-    'brian',
-    'mark',
-    'thomas',
-    'luke',
-    'eric',
-    'christopher',
-  ];
+  // 3. Verified English male voice fallback ONLY (never female!)
   const deepMaleVoice = voices.find(
-    (v) =>
-      v.lang.toLowerCase().startsWith('en') &&
-      maleKeywords.some((k) => v.name.toLowerCase().includes(k)) &&
-      !isLikelyFemale(v.name)
+    (v) => v.lang.toLowerCase().startsWith('en') && isLikelyMale(v.name)
   );
   if (deepMaleVoice) {
     cachedFallbackMaleVoice = deepMaleVoice;
     return deepMaleVoice;
   }
 
-  // 4. Any non-female English voice
-  const anyMaleEnglish = voices.find(
+  // 4. Any strictly non-female English voice (pitch lowered to male register)
+  const anyNonFemaleEnglish = voices.find(
     (v) => v.lang.toLowerCase().startsWith('en') && !isLikelyFemale(v.name)
   );
-  if (anyMaleEnglish) {
-    cachedFallbackMaleVoice = anyMaleEnglish;
-    return anyMaleEnglish;
+  if (anyNonFemaleEnglish) {
+    cachedFallbackMaleVoice = anyNonFemaleEnglish;
+    return anyNonFemaleEnglish;
   }
 
-  return voices.find((v) => v.lang.toLowerCase().startsWith('en')) || voices[0] || null;
+  // Strictly refuse to return a female voice
+  return null;
 }
 
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -216,19 +294,21 @@ function speakFallbackBrowserVoice(
   }
   if (token !== undefined && token !== playbackToken) return false;
 
+  const voice = getNigerianMaleVoice();
+  // Never speak with an unverified default voice that might be female
+  if (!voice) {
+    options?.onEnd?.();
+    return false;
+  }
+
   try {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(speechText);
-    const voice = getNigerianMaleVoice();
-    if (voice) {
-      utterance.voice = voice;
-      utterance.lang = voice.lang || 'en-NG';
-    } else {
-      utterance.lang = 'en-NG';
-    }
+    utterance.voice = voice;
+    utterance.lang = voice.lang || 'en-NG';
     // Deep, warm, clearly audible Nigerian male coach delivery
-    utterance.pitch = 0.84;
-    utterance.rate = 0.94;
+    utterance.pitch = 0.80;
+    utterance.rate = 0.96;
     utterance.volume = Math.max(0.85, Math.min(1, options?.volumeMultiplier ?? 1));
 
     if (options?.onStart) utterance.onstart = options.onStart;
@@ -413,9 +493,94 @@ export function stopNigerianSpeech() {
   }
 }
 
+function normalizeSpeechRequest(
+  text: string,
+  options?: {
+    addNaijaInflection?: boolean;
+    voice?: 'Charon' | 'Fenrir' | 'Puck';
+    style?: string;
+  }
+) {
+  let speechText = (text || '').trim();
+  if (!speechText) return null;
+  if (options?.addNaijaInflection && !speechText.toLowerCase().includes('oya')) {
+    speechText = `Oya! ${speechText}`;
+  }
+  const requestText = speechText.length > 680 ? `${speechText.slice(0, 677)}...` : speechText;
+  // Strictly enforce deep male voices only (Charon or Fenrir)
+  const voice: 'Charon' | 'Fenrir' = options?.voice === 'Fenrir' ? 'Fenrir' : 'Charon';
+  const style = options?.style || DEFAULT_NIGERIAN_MALE_STYLE;
+  const cacheKey = `${voice}|${style}|${requestText}`;
+  return { requestText, voice, style, cacheKey };
+}
+
+function fetchTtsEntry(
+  req: { requestText: string; voice: 'Charon' | 'Fenrir'; style: string; cacheKey: string },
+  signal?: AbortSignal
+): Promise<{ buffer: ArrayBuffer; mimeType: string }> {
+  const cached = ttsArrayBufferCache.get(req.cacheKey);
+  if (cached) return Promise.resolve(cached);
+
+  const existing = inFlightTtsRequests.get(req.cacheKey);
+  if (existing) return existing;
+
+  const promise = fetch('/api/ai/tts', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      text: req.requestText,
+      voice: req.voice,
+      style: req.style,
+    }),
+    signal,
+  })
+    .then(async (res) => {
+      if (!res.ok) {
+        throw new Error(`TTS HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (!data?.audioBase64) {
+        throw new Error('TTS returned empty audio');
+      }
+      const entry = {
+        buffer: base64ToArrayBuffer(data.audioBase64),
+        mimeType: data.mimeType || 'audio/wav',
+      };
+      rememberAudioBuffer(req.cacheKey, entry);
+      return entry;
+    })
+    .finally(() => {
+      inFlightTtsRequests.delete(req.cacheKey);
+    });
+
+  inFlightTtsRequests.set(req.cacheKey, promise);
+  return promise;
+}
+
 /**
- * Speaks text loudly and clearly using Coach Simeon's authentic Nigerian male voice ("Charon"),
- * falling back seamlessly to the browser's best Nigerian/African male voice if offline.
+ * Silently pre-fetches Coach Simeon's male Nigerian voice audio into memory
+ * so tapping Listen plays instantaneously with zero network wait.
+ */
+export function prefetchNigerianVoice(
+  text: string,
+  options?: {
+    addNaijaInflection?: boolean;
+    voice?: 'Charon' | 'Fenrir' | 'Puck';
+    style?: string;
+  }
+): void {
+  if (typeof window === 'undefined') return;
+  const req = normalizeSpeechRequest(text, options);
+  if (!req) return;
+  if (ttsArrayBufferCache.has(req.cacheKey) || inFlightTtsRequests.has(req.cacheKey)) return;
+  void fetchTtsEntry(req).catch(() => {
+    // Non-fatal background warm-up
+  });
+}
+
+/**
+ * Speaks text loudly and clearly using Coach Simeon's authentic Nigerian male voice ONLY ("Charon"),
+ * falling back to a strictly verified male browser voice if offline.
  */
 export function speakWithNigerianVoice(
   text: string,
@@ -429,8 +594,8 @@ export function speakWithNigerianVoice(
   }
 ): boolean {
   if (typeof window === 'undefined') return false;
-  const cleaned = (text || '').trim();
-  if (!cleaned) return false;
+  const req = normalizeSpeechRequest(text, options);
+  if (!req) return false;
 
   // Unlock AudioContext synchronously inside user gesture BEFORE async fetch()
   unlockNigerianAudio();
@@ -439,68 +604,54 @@ export function speakWithNigerianVoice(
   stopNigerianSpeech();
   const currentToken = playbackToken;
 
-  let speechText = cleaned;
-  if (options?.addNaijaInflection && !speechText.toLowerCase().includes('oya')) {
-    speechText = `Oya! ${speechText}`;
-  }
-
-  // Keep request within TTS API size limit
-  const requestText = speechText.length > 680 ? `${speechText.slice(0, 677)}...` : speechText;
-  const voice = options?.voice || 'Charon';
-  const style = options?.style || DEFAULT_NIGERIAN_MALE_STYLE;
-  const cacheKey = `${voice}|${style}|${requestText}`;
-
-  const cachedEntry = ttsArrayBufferCache.get(cacheKey);
+  const cachedEntry = ttsArrayBufferCache.get(req.cacheKey);
   if (cachedEntry) {
     void playBufferAudibly(cachedEntry, currentToken, options).then((played) => {
       if (!played && currentToken === playbackToken) {
-        speakFallbackBrowserVoice(requestText, options, currentToken);
+        speakFallbackBrowserVoice(req.requestText, options, currentToken);
       }
     });
     return true;
   }
 
+  // If prefetch is already in-flight, wait for it directly (don't abort it!)
+  const alreadyInFlight = inFlightTtsRequests.get(req.cacheKey);
+  if (alreadyInFlight) {
+    void alreadyInFlight
+      .then(async (entry) => {
+        if (currentToken !== playbackToken) return;
+        const played = await playBufferAudibly(entry, currentToken, options);
+        if (!played && currentToken === playbackToken) {
+          speakFallbackBrowserVoice(req.requestText, options, currentToken);
+        }
+      })
+      .catch(() => {
+        if (currentToken === playbackToken) {
+          speakFallbackBrowserVoice(req.requestText, options, currentToken);
+        }
+      });
+    return true;
+  }
+
   const controller = new AbortController();
   activeAbortController = controller;
-  const timeoutId = window.setTimeout(() => controller.abort(), 11000);
+  const timeoutId = window.setTimeout(() => controller.abort(), 7500);
 
-  void fetch('/api/ai/tts', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      text: requestText,
-      voice,
-      style,
-    }),
-    signal: controller.signal,
-  })
-    .then(async (res) => {
+  void fetchTtsEntry(req, controller.signal)
+    .then(async (entry) => {
       window.clearTimeout(timeoutId);
       if (activeAbortController === controller) activeAbortController = null;
-      if (!res.ok) {
-        throw new Error(`TTS HTTP ${res.status}`);
-      }
-      const data = await res.json();
-      if (!data?.audioBase64) {
-        throw new Error('TTS returned empty audio');
-      }
-      const entry = {
-        buffer: base64ToArrayBuffer(data.audioBase64),
-        mimeType: data.mimeType || 'audio/wav',
-      };
-      rememberAudioBuffer(cacheKey, entry);
-
       if (currentToken !== playbackToken) return;
       const played = await playBufferAudibly(entry, currentToken, options);
       if (!played && currentToken === playbackToken) {
-        speakFallbackBrowserVoice(requestText, options, currentToken);
+        speakFallbackBrowserVoice(req.requestText, options, currentToken);
       }
     })
     .catch(() => {
       window.clearTimeout(timeoutId);
       if (activeAbortController === controller) activeAbortController = null;
       if (currentToken === playbackToken) {
-        speakFallbackBrowserVoice(requestText, options, currentToken);
+        speakFallbackBrowserVoice(req.requestText, options, currentToken);
       }
     });
 

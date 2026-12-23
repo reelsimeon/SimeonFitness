@@ -7,6 +7,7 @@ import {
   Maximize2
 } from 'lucide-react';
 import { SimeonBrandBanner } from './SimeonBrandBanner';
+import { SocialContactBar } from './SocialContactBar';
 
 export type DeviceMode = 'iphone' | 'android' | 'fullscreen';
 export type DeviceFinish = 'liquid_glass' | 'titanium' | 'orange';
@@ -147,6 +148,9 @@ export function MobileDeviceFrame({ children, pinnedHeader }: MobileDeviceFrameP
           style={{ paddingTop: `${desktopBarOffset + (pinnedHeader ? pinnedHeight : 0)}px` }}
         >
           {children}
+          <footer className="mt-4 pb-2 flex justify-center">
+            <SocialContactBar variant="logo-strip" theme="light" />
+          </footer>
         </div>
       </div>
     );
@@ -337,6 +341,11 @@ export function MobileDeviceFrame({ children, pinnedHeader }: MobileDeviceFrameP
           </div>
         </div>
       </div>
+
+      {/* Compact Horizontal Social Logos Below the App */}
+      <footer className="relative z-20 mt-6 pb-2 flex justify-center">
+        <SocialContactBar variant="logo-strip" theme="dark" />
+      </footer>
     </div>
   );
 }

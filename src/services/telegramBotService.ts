@@ -575,6 +575,7 @@ export async function handleTelegramWebhookUpdate(update: Record<string, unknown
       lastName: typeof from.last_name === 'string' ? from.last_name : undefined,
       username: typeof from.username === 'string' ? from.username : undefined,
       markBotStarted: true,
+      authMethod: 'bot_start',
     });
 
     if (data === 'pause_tips') {
@@ -614,6 +615,7 @@ export async function handleTelegramWebhookUpdate(update: Record<string, unknown
     username: typeof from.username === 'string' ? from.username : undefined,
     languageCode: typeof from.language_code === 'string' ? from.language_code : undefined,
     markBotStarted: true,
+    authMethod: 'bot_start',
   });
 
   if (command === '/start') {

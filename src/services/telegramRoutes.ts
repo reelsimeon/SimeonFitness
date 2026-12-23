@@ -11,6 +11,7 @@ import {
   ALL_TIP_CATEGORIES,
   addUploadedDemo,
   adminUpdateTelegramUser,
+  appendDeliveryLog,
   createAnnouncement,
   createTip,
   deleteTip,
@@ -23,14 +24,17 @@ import {
   listDeliveryLogs,
   listTelegramUsers,
   listTips,
+  markUserEmailSent,
   pickPersonalizedTip,
   setAdminCredentialOnce,
   updateAnnouncement,
+  updateTelegramUserEmail,
   updateTelegramUserPreferences,
   updateTelegramUserProgress,
   updateTip,
   upsertTelegramUser,
 } from './telegramDb.js';
+import { isEmailConfigured, sendEmail } from './emailService.js';
 import {
   type AuthenticatedRequest,
   hashPasscode,
@@ -130,6 +134,7 @@ export function registerTelegramRoutes(app: Express): void {
   // Public status endpoint (never returns secrets)
   app.get('/api/telegram/status', (_req: Request, res: Response) => {
     const adminConfigured = isAdminConfigured();
+    const sessionSecret = process.env.SESSION_SECRET?.trim() || '';
     res.json({
       configured: Boolean(getTelegramBotToken()),
       botUsername: getTelegramBotUsername(),
@@ -138,6 +143,8 @@ export function registerTelegramRoutes(app: Express): void {
       adminConfigured,
       needsAdminSetup: !adminConfigured,
       schedulerRunning: isTelegramSchedulerRunning(),
+      emailConfigured: isEmailConfigured(),
+      sessionSecretConfigured: sessionSecret.length >= 16,
     });
   });
 
@@ -157,6 +164,7 @@ export function registerTelegramRoutes(app: Express): void {
       username: result.user.username,
       photoUrl: result.user.photoUrl,
       languageCode: result.user.languageCode,
+      authMethod: 'mini_app',
     });
     const sessionToken = issueSessionToken('user', user.telegramId);
     res.json({ sessionToken, user });
@@ -178,6 +186,7 @@ export function registerTelegramRoutes(app: Express): void {
       lastName: result.user.lastName,
       username: result.user.username,
       photoUrl: result.user.photoUrl,
+      authMethod: 'widget',
     });
     const sessionToken = issueSessionToken('user', user.telegramId);
     res.json({ sessionToken, user });
@@ -245,6 +254,25 @@ export function registerTelegramRoutes(app: Express): void {
       }
       const recommendedTip = pickPersonalizedTip(updated);
       res.json({ user: updated, recommendedTip });
+    }
+  );
+
+  // Optional email opt-in for signed-in Telegram users so admin can send fitness tips by email too
+  app.patch(
+    '/api/telegram/email',
+    requireTelegramUser,
+    (req: AuthenticatedRequest, res: Response) => {
+      const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+      if (rawEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail)) {
+        res.status(400).json({ error: 'Please enter a valid email address.' });
+        return;
+      }
+      const updated = updateTelegramUserEmail(req.telegramSession!.sub, rawEmail || null);
+      if (!updated) {
+        res.status(404).json({ error: 'Telegram profile not found.' });
+        return;
+      }
+      res.json({ user: updated });
     }
   );
 
@@ -398,6 +426,7 @@ export function registerTelegramRoutes(app: Express): void {
 
   // ---- Admin Protected Endpoints ----
   app.get('/api/telegram/admin/overview', requireTelegramAdmin, (_req: Request, res: Response) => {
+    const sessionSecret = process.env.SESSION_SECRET?.trim() || '';
     res.json({
       stats: getDeliveryStats(),
       users: listTelegramUsers(),
@@ -410,6 +439,8 @@ export function registerTelegramRoutes(app: Express): void {
       botConfigured: Boolean(getTelegramBotToken()),
       webhookSecretConfigured: Boolean(process.env.TELEGRAM_WEBHOOK_SECRET?.trim()),
       schedulerRunning: isTelegramSchedulerRunning(),
+      emailConfigured: isEmailConfigured(),
+      sessionSecretConfigured: sessionSecret.length >= 16,
     });
   });
 
@@ -560,6 +591,92 @@ export function registerTelegramRoutes(app: Express): void {
     res.json({ ok: true });
   });
 
+  // Helper to send a formatted fitness tip email to a Telegram-registered user
+  async function deliverTipEmailToUser(
+    user: { telegramId: string; firstName: string; lastName?: string; username?: string; email?: string },
+    tip: { id: string; title: string; message: string; coachingCue: string; durationLabel?: string }
+  ): Promise<{ ok: boolean; simulated?: boolean; error?: string }> {
+    if (!user.email) {
+      return { ok: false, error: 'User has not added an email address.' };
+    }
+    const displayName = [user.firstName, user.lastName].filter(Boolean).join(' ').trim() || 'Athlete';
+    const esc = (s: string) =>
+      String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    const html = `
+      <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:16px;background:#ffffff;">
+        <h2 style="margin:0 0 8px;color:#0f172a;">Simeon Fitness • Daily Tip</h2>
+        <p style="margin:0 0 16px;color:#475569;font-size:14px;">Hey ${esc(displayName)}, here is your latest coaching tip from Coach Simeon:</p>
+        <div style="background:#f8fafc;border-left:4px solid #ea580c;padding:16px;border-radius:10px;margin-bottom:16px;">
+          <h3 style="margin:0 0 8px;color:#0f172a;">${esc(tip.title)}</h3>
+          <p style="margin:0 0 10px;color:#334155;font-size:14px;line-height:1.55;">${esc(tip.message)}</p>
+          <p style="margin:0;color:#047857;font-size:13px;"><strong>Coaching Cue:</strong> ${esc(tip.coachingCue)}${tip.durationLabel ? ` • <strong>Duration:</strong> ${esc(tip.durationLabel)}` : ''}</p>
+        </div>
+        <p style="margin:0;color:#64748b;font-size:12px;">Stay consistent &amp; keep moving! — Simeon Fitness</p>
+      </div>
+    `;
+    const result = await sendEmail({
+      to: user.email,
+      subject: `Simeon Fitness Tip: ${tip.title}`,
+      html,
+    });
+    appendDeliveryLog({
+      telegramId: user.telegramId,
+      userDisplayName: displayName,
+      username: user.username,
+      kind: 'email_tip',
+      channel: 'email',
+      refId: tip.id,
+      title: `[Email] ${tip.title}`,
+      status: result.success ? (result.simulated ? 'simulated' : 'delivered') : 'failed',
+      errorMessage: result.error,
+    });
+    if (result.success && !result.simulated) {
+      markUserEmailSent(user.telegramId);
+    }
+    return { ok: result.success, simulated: result.simulated, error: result.error };
+  }
+
+  // Admin: deliver a tip immediately to ONE specific Telegram signed-in user (Telegram, Email, or both)
+  app.post(
+    '/api/telegram/admin/users/:telegramId/send-tip',
+    requireTelegramAdmin,
+    async (req: Request, res: Response) => {
+      const user = getTelegramUser(String(req.params.telegramId));
+      if (!user) {
+        res.status(404).json({ error: 'User not found.' });
+        return;
+      }
+      const channel: 'telegram' | 'email' | 'both' =
+        req.body?.channel === 'email' || req.body?.channel === 'both' ? req.body.channel : 'telegram';
+      const requestedTipId = typeof req.body?.tipId === 'string' ? req.body.tipId : '';
+      const tip = (requestedTipId ? getTipById(requestedTipId) : null) || pickPersonalizedTip(user);
+      if (!tip) {
+        res.status(404).json({ error: 'No active daily tip available.' });
+        return;
+      }
+
+      const out: {
+        telegram?: { ok: boolean; status?: string; error?: string };
+        email?: { ok: boolean; simulated?: boolean; error?: string };
+        tipTitle: string;
+      } = { tipTitle: tip.title };
+
+      if (channel === 'telegram' || channel === 'both') {
+        const tgRes = await sendTipToUser(user, tip, { kind: 'daily_tip', ignorePause: true });
+        out.telegram = { ok: tgRes.ok, status: tgRes.status, error: tgRes.error };
+      }
+      if (channel === 'email' || channel === 'both') {
+        out.email = await deliverTipEmailToUser(user, tip);
+      }
+
+      const anyOk = Boolean(out.telegram?.ok || out.email?.ok);
+      res.status(anyOk ? 200 : 400).json({ ok: anyOk, ...out });
+    }
+  );
+
   app.post(
     '/api/telegram/admin/tips/:id/send-now',
     requireTelegramAdmin,
@@ -569,24 +686,58 @@ export function registerTelegramRoutes(app: Express): void {
         res.status(404).json({ error: 'Tip not found.' });
         return;
       }
-      const targets = listTelegramUsers().filter(
-        (u) =>
-          u.botStarted &&
-          !u.botBlocked &&
-          u.preferences.optedIn &&
-          !u.preferences.paused &&
-          !isSubscriptionExpired(u)
-      );
+      const channel: 'telegram' | 'email' | 'both' =
+        req.body?.channel === 'email' || req.body?.channel === 'both' ? req.body.channel : 'telegram';
+
       let deliveredCount = 0;
       let failedCount = 0;
-      for (const user of targets) {
-        const result = await sendTipToUser(user, tip, { kind: 'daily_tip' });
-        if (result.ok) deliveredCount += 1;
-        else failedCount += 1;
-        await new Promise((r) => setTimeout(r, 40));
+      let emailSentCount = 0;
+      let emailSimulatedCount = 0;
+      let emailFailedCount = 0;
+      let recipientCount = 0;
+
+      const allUsers = listTelegramUsers();
+
+      if (channel === 'telegram' || channel === 'both') {
+        const tgTargets = allUsers.filter(
+          (u) =>
+            u.botStarted &&
+            !u.botBlocked &&
+            u.preferences.optedIn &&
+            !u.preferences.paused &&
+            !isSubscriptionExpired(u)
+        );
+        recipientCount += tgTargets.length;
+        for (const user of tgTargets) {
+          const result = await sendTipToUser(user, tip, { kind: 'daily_tip' });
+          if (result.ok) deliveredCount += 1;
+          else failedCount += 1;
+          await new Promise((r) => setTimeout(r, 40));
+        }
       }
+
+      if (channel === 'email' || channel === 'both') {
+        const emailTargets = allUsers.filter((u) => Boolean(u.email));
+        if (channel === 'email') recipientCount = emailTargets.length;
+        for (const user of emailTargets) {
+          const emailRes = await deliverTipEmailToUser(user, tip);
+          if (emailRes.ok && emailRes.simulated) emailSimulatedCount += 1;
+          else if (emailRes.ok) emailSentCount += 1;
+          else emailFailedCount += 1;
+        }
+      }
+
       updateTip(tip.id, { sentAt: new Date().toISOString() });
-      res.json({ ok: true, recipientCount: targets.length, deliveredCount, failedCount });
+      res.json({
+        ok: true,
+        channel,
+        recipientCount,
+        deliveredCount,
+        failedCount,
+        emailSentCount,
+        emailSimulatedCount,
+        emailFailedCount,
+      });
     }
   );
 
