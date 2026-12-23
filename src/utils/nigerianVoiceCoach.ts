@@ -8,7 +8,7 @@
  */
 
 export const DEFAULT_NIGERIAN_MALE_STYLE =
-  'Speak loudly, clearly, and confidently with an authentic Nigerian male English accent from Lagos, West Africa. Deep, warm, resonant male chest voice of an energizing Nigerian fitness coach. Crisp articulation, strong projection, natural Nigerian cadence and warmth.';
+  'Studio-quality adult Nigerian man from Lagos speaking Nigerian English with authentic West African cadence, warm deep chest resonance, commanding yet friendly personal fitness coach energy, crisp natural diction, balanced broadcast loudness, zero rasp or mumbling.';
 
 const TTS_CACHE_LIMIT = 80;
 const ttsArrayBufferCache = new Map<string, { buffer: ArrayBuffer; mimeType: string }>();
@@ -349,22 +349,41 @@ async function playWithWebAudio(
     const source = ctx.createBufferSource();
     source.buffer = decoded;
 
-    // Gentle broadcast compressor + audible gain boost so voice cuts clearly over speakers/phones
-    const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.setValueAtTime(-20, ctx.currentTime);
-    compressor.knee.setValueAtTime(18, ctx.currentTime);
-    compressor.ratio.setValueAtTime(4, ctx.currentTime);
-    compressor.attack.setValueAtTime(0.005, ctx.currentTime);
-    compressor.release.setValueAtTime(0.15, ctx.currentTime);
+    // Studio broadcast vocal mastering chain: clean, loud, warm male tone with ZERO clipping
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = 'highpass';
+    highpass.frequency.setValueAtTime(75, ctx.currentTime);
+
+    const warmthEq = ctx.createBiquadFilter();
+    warmthEq.type = 'peaking';
+    warmthEq.frequency.setValueAtTime(160, ctx.currentTime);
+    warmthEq.Q.setValueAtTime(0.9, ctx.currentTime);
+    warmthEq.gain.setValueAtTime(1.5, ctx.currentTime);
+
+    const presenceEq = ctx.createBiquadFilter();
+    presenceEq.type = 'peaking';
+    presenceEq.frequency.setValueAtTime(2800, ctx.currentTime);
+    presenceEq.Q.setValueAtTime(1.0, ctx.currentTime);
+    presenceEq.gain.setValueAtTime(2.5, ctx.currentTime);
 
     const gainNode = ctx.createGain();
     const vol = Math.max(0, Math.min(1, options?.volumeMultiplier ?? 1));
-    // Boost clean output up to 1.45x (limiter/compressor protects against distortion)
-    gainNode.gain.setValueAtTime(vol === 0 ? 0 : Math.min(1.5, Math.max(1.0, vol * 1.45)), ctx.currentTime);
+    gainNode.gain.setValueAtTime(vol === 0 ? 0 : Math.min(1.2, Math.max(0.9, vol * 1.18)), ctx.currentTime);
 
-    source.connect(compressor);
-    compressor.connect(gainNode);
-    gainNode.connect(ctx.destination);
+    // Soft brickwall limiter AFTER gain so peaks never distort on phone speakers
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.setValueAtTime(-2, ctx.currentTime);
+    limiter.knee.setValueAtTime(6, ctx.currentTime);
+    limiter.ratio.setValueAtTime(12, ctx.currentTime);
+    limiter.attack.setValueAtTime(0.003, ctx.currentTime);
+    limiter.release.setValueAtTime(0.08, ctx.currentTime);
+
+    source.connect(highpass);
+    highpass.connect(warmthEq);
+    warmthEq.connect(presenceEq);
+    presenceEq.connect(gainNode);
+    gainNode.connect(limiter);
+    limiter.connect(ctx.destination);
 
     activeBufferSource = source;
     return await new Promise<boolean>((resolve) => {
@@ -635,7 +654,7 @@ export function speakWithNigerianVoice(
 
   const controller = new AbortController();
   activeAbortController = controller;
-  const timeoutId = window.setTimeout(() => controller.abort(), 7500);
+  const timeoutId = window.setTimeout(() => controller.abort(), 12000);
 
   void fetchTtsEntry(req, controller.signal)
     .then(async (entry) => {

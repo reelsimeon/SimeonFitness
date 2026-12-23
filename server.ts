@@ -1989,12 +1989,15 @@ function getAudioAi(): GoogleGenAI | null {
 }
 
 const ALLOWED_TTS_VOICES = new Set(["Charon", "Fenrir"]);
-const SERVER_TTS_CACHE_LIMIT = 120;
+const SERVER_TTS_CACHE_LIMIT = 200;
+const DEFAULT_NG_MALE_VOICE_STYLE =
+  "Studio-quality adult Nigerian man from Lagos speaking Nigerian English with authentic West African cadence, warm deep chest resonance, commanding yet friendly personal fitness coach energy, crisp natural diction, balanced broadcast loudness, zero rasp or mumbling.";
 let cachedWorkingTtsLanguage: string | null = null;
-const serverTtsCache = new Map<string, { audioBase64: string; mimeType: string; voice: string; language?: string }>();
-const inFlightServerTts = new Map<string, Promise<{ audioBase64: string; mimeType: string; voice: string; language: string }>>();
+const ttsModelCooldownUntil = new Map<string, number>();
+const serverTtsCache = new Map<string, { audioBase64: string; mimeType: string; voice: string; language?: string; model?: string }>();
+const inFlightServerTts = new Map<string, Promise<{ audioBase64: string; mimeType: string; voice: string; language: string; model: string }>>();
 
-function cacheTtsResult(key: string, value: { audioBase64: string; mimeType: string; voice: string; language?: string }) {
+function cacheTtsResult(key: string, value: { audioBase64: string; mimeType: string; voice: string; language?: string; model?: string }) {
   if (serverTtsCache.size >= SERVER_TTS_CACHE_LIMIT) {
     const oldestKey = serverTtsCache.keys().next().value;
     if (oldestKey) serverTtsCache.delete(oldestKey);
@@ -2039,7 +2042,7 @@ app.get("/api/config/contacts", (_req, res) => {
   });
 });
 
-// Route: Gemini Male-Only Voice Coach TTS (strictly Charon / Fenrir Nigerian English en-NG)
+// Route: Flagship Gemini Male-Only Nigerian Voice Coach TTS (gemini-3.8-flash-tts, en-NG, Charon/Fenrir)
 app.post("/api/ai/tts", async (req, res) => {
   try {
     const rawText = typeof req.body?.text === "string" ? req.body.text.trim() : "";
@@ -2053,8 +2056,8 @@ app.post("/api/ai/tts", async (req, res) => {
     const voice = ALLOWED_TTS_VOICES.has(requestedVoice) ? requestedVoice : "Charon";
     const style =
       typeof req.body?.style === "string" && req.body.style.trim()
-        ? req.body.style.trim().slice(0, 260)
-        : "Speak loudly, clearly, and confidently with an authentic Nigerian male English accent from Lagos, West Africa. Deep, warm, resonant male chest voice of an energizing Nigerian fitness coach. Crisp articulation, strong projection, natural Nigerian cadence.";
+        ? req.body.style.trim().slice(0, 400)
+        : DEFAULT_NG_MALE_VOICE_STYLE;
 
     const cacheKey = `${voice}|${style}|${text}`;
     const cached = serverTtsCache.get(cacheKey);
@@ -2062,6 +2065,7 @@ app.post("/api/ai/tts", async (req, res) => {
       return res.json({
         success: true,
         cached: true,
+        model: cached.model || "gemini-3.8-flash-tts",
         mimeType: cached.mimeType,
         voice: cached.voice,
         language: cached.language || cachedWorkingTtsLanguage || "en-NG",
@@ -2075,6 +2079,7 @@ app.post("/api/ai/tts", async (req, res) => {
       return res.json({
         success: true,
         cached: true,
+        model: result.model,
         mimeType: result.mimeType,
         voice: result.voice,
         language: result.language,
@@ -2094,45 +2099,65 @@ app.post("/api/ai/tts", async (req, res) => {
       ? [cachedWorkingTtsLanguage]
       : ["en-NG", "en-US"];
 
+    // Flagship Voice Design model first for richest Nigerian man voice; lite only as backup if not rate-limited
+    const candidateModels = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"].filter(
+      (m) => (ttsModelCooldownUntil.get(m) || 0) <= Date.now()
+    );
+    if (candidateModels.length === 0) candidateModels.push("gemini-3.8-flash-tts");
+
     const synthesisPromise = (async () => {
       let interaction: any = null;
+      let usedModel = candidateModels[0];
       let lastErr: any = null;
-      for (const lang of preferredLanguages) {
-        try {
-          interaction = await client.interactions.create({
-            model: "gemini-3.8-flash-lite-tts",
-            input: [
-              {
-                type: "text",
-                text,
-                annotations: [
+
+      modelLoop: for (const model of candidateModels) {
+        for (const lang of preferredLanguages) {
+          try {
+            interaction = await client.interactions.create({
+              model,
+              input: [
+                {
+                  type: "text",
+                  text,
+                  annotations: [
+                    {
+                      type: "speech_metadata",
+                      style,
+                    },
+                  ],
+                },
+              ],
+              response_format: { type: "audio" },
+              generation_config: {
+                speech_config: [
                   {
-                    type: "speech_metadata",
-                    style,
+                    language: lang,
+                    voice,
                   },
                 ],
               },
-            ],
-            response_format: { type: "audio" },
-            generation_config: {
-              speech_config: [
-                {
-                  language: lang,
-                  voice,
-                },
-              ],
-            },
-          } as any);
-          cachedWorkingTtsLanguage = lang;
-          lastErr = null;
-          break;
-        } catch (e: any) {
-          lastErr = e;
-          const code = Number(e?.status || e?.code);
-          if (lang === "en-NG" && (code === 400 || code === 422 || String(e?.message || "").toLowerCase().includes("language"))) {
-            continue;
+              store: false,
+            } as any);
+            cachedWorkingTtsLanguage = lang;
+            usedModel = model;
+            lastErr = null;
+            break modelLoop;
+          } catch (e: any) {
+            lastErr = e;
+            const code = Number(e?.status || e?.code);
+            const msg = String(e?.message || "").toLowerCase();
+            if (lang === "en-NG" && (code === 400 || code === 422 || msg.includes("language"))) {
+              continue;
+            }
+            if (code === 429 || code === 404 || code >= 500) {
+              // Put exhausted/unavailable model on brief cooldown so requests stay fast
+              if (code === 429) {
+                ttsModelCooldownUntil.set(model, Date.now() + 5 * 60_000);
+              }
+              break;
+            }
+            throw e;
           }
-          throw e;
         }
       }
       if (lastErr) throw lastErr;
@@ -2144,7 +2169,7 @@ app.post("/api/ai/tts", async (req, res) => {
 
       const mimeType = outputAudio.mime_type || "audio/wav";
       const usedLang = cachedWorkingTtsLanguage || "en-NG";
-      const result = { audioBase64: outputAudio.data, mimeType, voice, language: usedLang };
+      const result = { audioBase64: outputAudio.data, mimeType, voice, language: usedLang, model: usedModel };
       cacheTtsResult(cacheKey, result);
       return result;
     })();
@@ -2155,6 +2180,7 @@ app.post("/api/ai/tts", async (req, res) => {
       return res.json({
         success: true,
         cached: false,
+        model: result.model,
         mimeType: result.mimeType,
         voice: result.voice,
         language: result.language,
