@@ -20,6 +20,7 @@ import { TabId } from './Header';
 interface MobileBottomNavProps {
   activeTab: TabId;
   setActiveTab: (tab: TabId) => void;
+  onSelectTelegramMember?: () => void;
   streakCount: number;
   hasActiveSubscription?: boolean;
 }
@@ -27,12 +28,17 @@ interface MobileBottomNavProps {
 export function MobileBottomNav({
   activeTab,
   setActiveTab,
+  onSelectTelegramMember,
   hasActiveSubscription = false
 }: MobileBottomNavProps) {
   const [isMoreSheetOpen, setIsMoreSheetOpen] = useState(false);
 
   const handleSelectTab = (tab: TabId) => {
-    setActiveTab(tab);
+    if (tab === 'telegram' && onSelectTelegramMember) {
+      onSelectTelegramMember();
+    } else {
+      setActiveTab(tab);
+    }
     setIsMoreSheetOpen(false);
   };
 
@@ -40,7 +46,7 @@ export function MobileBottomNav({
     {
       id: 'telegram',
       label: 'Telegram Bot & Admin',
-      desc: 'Connect @SimeonfitnessappBot for daily tips & admin dashboard',
+      desc: 'Daily tips from @SimeonfitnessappBot & admin dashboard',
       icon: Send,
       badge: 'Bot',
       isSpecial: true

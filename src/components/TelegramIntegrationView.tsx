@@ -98,6 +98,7 @@ interface AdminOverview {
 
 interface TelegramIntegrationViewProps {
   onTelegramUserChange?: (user: TelegramUserProfile | null) => void;
+  initialSubTab?: 'member' | 'admin';
 }
 
 const TelegramAvatar: React.FC<{ user: TelegramUserProfile; size?: 'sm' | 'lg' }> = ({
@@ -127,8 +128,13 @@ const TelegramAvatar: React.FC<{ user: TelegramUserProfile; size?: 'sm' | 'lg' }
 
 export const TelegramIntegrationView: React.FC<TelegramIntegrationViewProps> = ({
   onTelegramUserChange,
+  initialSubTab = 'member',
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<'member' | 'admin'>('member');
+  const [activeSubTab, setActiveSubTab] = useState<'member' | 'admin'>(initialSubTab);
+
+  useEffect(() => {
+    setActiveSubTab(initialSubTab);
+  }, [initialSubTab]);
   const [status, setStatus] = useState<TelegramIntegrationStatus | null>(null);
   const [user, setUser] = useState<TelegramUserProfile | null>(null);
   const [recommendedTip, setRecommendedTip] = useState<TelegramDailyTip | null>(null);

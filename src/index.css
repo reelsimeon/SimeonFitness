@@ -222,9 +222,12 @@
 
 .animate-simeon-christmas {
   display: flex;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  white-space: nowrap;
   width: max-content;
   will-change: transform;
-  animation: simeonChristmasLoop 16s linear infinite;
+  animation: simeonChristmasLoop 22s linear infinite;
 }
 
 @keyframes festiveBorderShimmer {
@@ -282,11 +285,14 @@
   .animate-simeon-pass,
   .animate-simeon-depth,
   .animate-simeon-banner,
-  .animate-simeon-christmas,
   .christmas-garland-line,
   .animate-xmas-sign,
   .animate-xmas-sign-alt {
     animation: none;
+  }
+
+  .animate-simeon-christmas {
+    animation: simeonChristmasLoop 48s linear infinite;
   }
 }
 

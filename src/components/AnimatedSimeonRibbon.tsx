@@ -47,27 +47,27 @@ export function AnimatedSimeonRibbon({
   const renderChristmasMarqueeSegment = (ariaHidden = false) => (
     <div
       aria-hidden={ariaHidden || undefined}
-      className="flex items-center space-x-5 pr-8 shrink-0"
+      className="flex items-center flex-nowrap whitespace-nowrap gap-5 pr-6 shrink-0"
     >
       <span className="animate-xmas-sign text-base leading-none">🎄</span>
-      <span className="font-brand-kinetic text-lg sm:text-xl font-extrabold uppercase tracking-tight bg-gradient-to-r from-slate-950 via-orange-600 to-amber-500 bg-clip-text text-transparent">
-        SIMEON FITNESS
+      <span className="font-brand-kinetic text-base sm:text-lg font-extrabold uppercase tracking-tight bg-gradient-to-r from-red-600 via-orange-600 to-emerald-700 bg-clip-text text-transparent">
+        MERRY CHRISTMAS
       </span>
       <span className="animate-xmas-sign-alt text-sm leading-none">❄️</span>
-      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700">
-        SEASON&apos;S GREETINGS
-      </span>
-      <span className="animate-xmas-sign text-sm leading-none">🎁</span>
-      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-700">
-        • {activeLabel} •
-      </span>
-      <span className="animate-xmas-sign-alt text-sm leading-none">⭐</span>
-      <span className="font-brand-kinetic text-lg sm:text-xl font-extrabold uppercase tracking-tight bg-gradient-to-r from-orange-600 via-slate-900 to-emerald-600 bg-clip-text text-transparent">
+      <span className="font-brand-kinetic text-base sm:text-lg font-extrabold uppercase tracking-tight bg-gradient-to-r from-slate-950 via-orange-600 to-amber-500 bg-clip-text text-transparent">
         SIMEON FITNESS
       </span>
+      <span className="animate-xmas-sign text-sm leading-none">🎁</span>
+      <span className="text-[11px] font-black uppercase tracking-[0.18em] text-emerald-800">
+        SEASON&apos;S GREETINGS
+      </span>
+      <span className="animate-xmas-sign-alt text-sm leading-none">⭐</span>
+      <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-700">
+        • {activeLabel} •
+      </span>
       <span className="animate-xmas-sign text-base leading-none">🔔</span>
-      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-700">
-        • MERRY CHRISTMAS &amp; HAPPY TRAINING •
+      <span className="text-[11px] font-black uppercase tracking-[0.18em] text-red-700">
+        HAPPY HOLIDAYS &amp; STRONG TRAINING
       </span>
       <span className="animate-xmas-sign-alt text-sm leading-none">🎅</span>
       <span className="animate-xmas-sign text-sm leading-none">🦌</span>
@@ -77,35 +77,25 @@ export function AnimatedSimeonRibbon({
 
   return (
     <div className="relative z-10 px-3.5 sm:px-4 pt-1.5 pb-2 pointer-events-auto">
-      <div className="liquid-glass rounded-[20px] relative overflow-hidden border border-white/90 shadow-[0_8px_24px_-10px_rgba(234,88,12,0.22)]">
+      <div className="liquid-glass rounded-[20px] relative overflow-hidden border border-white/95 bg-gradient-to-r from-red-500/10 via-white/75 to-emerald-500/12 shadow-[0_10px_28px_-10px_rgba(220,38,38,0.22),0_6px_20px_-10px_rgba(16,185,129,0.25)]">
         {/* Festive Christmas Garland Top & Bottom Shimmer Lines */}
-        <div aria-hidden="true" className="christmas-garland-line h-[2.5px] w-full absolute top-0 left-0 right-0 z-20" />
-        <div aria-hidden="true" className="christmas-garland-line h-[2px] w-full absolute bottom-0 left-0 right-0 z-20 opacity-85" />
-
-        {/* Behind-to-End-Corner Ambient Watermark Layer */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center overflow-hidden select-none"
-        >
-          <span className="animate-simeon-depth font-brand-kinetic text-4xl sm:text-5xl font-extrabold uppercase tracking-tighter text-orange-600/15 whitespace-nowrap">
-            SIMEON FITNESS • SIMEON FITNESS • SIMEON FITNESS
-          </span>
-        </div>
+        <div aria-hidden="true" className="christmas-garland-line h-[3px] w-full absolute top-0 left-0 right-0 z-20" />
+        <div aria-hidden="true" className="christmas-garland-line h-[2.5px] w-full absolute bottom-0 left-0 right-0 z-20 opacity-90" />
 
         {/* Specular Clear Liquid Glass Sheen Sweep */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/70 to-transparent animate-glass-sheen"
+          className="pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/75 to-transparent animate-glass-sheen z-10"
         />
 
         {/* Foreground Seamless Continuous Christmas Marquee + Contact Button */}
-        <div className="relative z-10 flex items-center justify-between gap-2 min-h-[50px] pl-2 pr-1.5 py-1.5">
-          <div className="flex-1 overflow-hidden relative flex items-center h-9">
+        <div className="relative z-10 flex items-center justify-between gap-2 min-h-[52px] pl-2 pr-1.5 py-1.5">
+          <div className="flex-1 min-w-0 overflow-hidden relative flex items-center h-9">
             {/* Soft edge fade masks so wordmark & decorations enter & exit cleanly */}
-            <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-5 bg-gradient-to-r from-white/85 to-transparent z-10" />
-            <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-5 bg-gradient-to-l from-white/85 to-transparent z-10" />
+            <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-5 bg-gradient-to-r from-white/90 to-transparent z-10" />
+            <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-5 bg-gradient-to-l from-white/90 to-transparent z-10" />
 
-            <div className="animate-simeon-christmas items-center">
+            <div className="animate-simeon-christmas flex items-center flex-nowrap whitespace-nowrap">
               {renderChristmasMarqueeSegment(false)}
               {renderChristmasMarqueeSegment(true)}
             </div>
@@ -118,7 +108,7 @@ export function AnimatedSimeonRibbon({
             className={`shrink-0 inline-flex items-center space-x-1.5 px-3 min-h-[38px] rounded-2xl text-[11px] font-black uppercase tracking-wider transition-all active:scale-95 cursor-pointer whitespace-nowrap border ${
               isContactOpen
                 ? 'bg-slate-950 text-orange-300 border-slate-800 shadow-sm'
-                : 'bg-gradient-to-r from-orange-600 to-amber-500 hover:from-orange-700 hover:to-amber-600 text-white border-orange-400/60 shadow-xs'
+                : 'bg-gradient-to-r from-red-600 via-orange-600 to-emerald-600 hover:from-red-700 hover:to-emerald-700 text-white border-white/50 shadow-xs'
             }`}
             title="Contact Coach Simeon from any interface"
           >

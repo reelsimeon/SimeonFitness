@@ -49,7 +49,29 @@ import {
 import { Heart, Sparkles } from 'lucide-react';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<TabId>('tips');
+  const [activeTab, setActiveTab] = useState<TabId>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get('tab')?.toLowerCase();
+      const hash = window.location.hash.replace('#', '').toLowerCase();
+      if (tab === 'admin' || params.get('admin') === '1' || hash === 'admin' || tab === 'telegram') {
+        return 'telegram';
+      }
+    }
+    return 'tips';
+  });
+  const [telegramSubTab, setTelegramSubTab] = useState<'member' | 'admin'>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get('tab')?.toLowerCase();
+      const view = params.get('view')?.toLowerCase();
+      const hash = window.location.hash.replace('#', '').toLowerCase();
+      if (tab === 'admin' || view === 'admin' || params.get('admin') === '1' || hash === 'admin') {
+        return 'admin';
+      }
+    }
+    return 'member';
+  });
   const [favorites, setFavorites] = useState<string[]>([]);
   const [streakCount, setStreakCount] = useState<number>(1);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
@@ -234,7 +256,7 @@ export default function App() {
         >
           {activeTab === 'telegram' && (
             <ErrorBoundary fallbackTitle="Telegram Bot & Admin">
-              <TelegramIntegrationView />
+              <TelegramIntegrationView initialSubTab={telegramSubTab} />
             </ErrorBoundary>
           )}
 
@@ -309,6 +331,10 @@ export default function App() {
       <MobileBottomNav
         activeTab={activeTab}
         setActiveTab={setActiveTab}
+        onSelectTelegramMember={() => {
+          setTelegramSubTab('member');
+          setActiveTab('telegram');
+        }}
         streakCount={streakCount}
         hasActiveSubscription={hasActiveSubscription}
       />
