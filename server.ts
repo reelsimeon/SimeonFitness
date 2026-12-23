@@ -1990,9 +1990,10 @@ function getAudioAi(): GoogleGenAI | null {
 
 const ALLOWED_TTS_VOICES = new Set(["Charon", "Fenrir", "Puck", "Kore", "Zephyr"]);
 const SERVER_TTS_CACHE_LIMIT = 50;
-const serverTtsCache = new Map<string, { audioBase64: string; mimeType: string; voice: string }>();
+let cachedWorkingTtsLanguage: string | null = null;
+const serverTtsCache = new Map<string, { audioBase64: string; mimeType: string; voice: string; language?: string }>();
 
-function cacheTtsResult(key: string, value: { audioBase64: string; mimeType: string; voice: string }) {
+function cacheTtsResult(key: string, value: { audioBase64: string; mimeType: string; voice: string; language?: string }) {
   if (serverTtsCache.size >= SERVER_TTS_CACHE_LIMIT) {
     const oldestKey = serverTtsCache.keys().next().value;
     if (oldestKey) serverTtsCache.delete(oldestKey);
@@ -2024,6 +2025,7 @@ app.post("/api/ai/tts", async (req, res) => {
         cached: true,
         mimeType: cached.mimeType,
         voice: cached.voice,
+        language: cached.language || cachedWorkingTtsLanguage || "en-NG",
         audioBase64: cached.audioBase64,
       });
     }
@@ -2036,30 +2038,51 @@ app.post("/api/ai/tts", async (req, res) => {
       });
     }
 
-    const interaction = await client.interactions.create({
-      model: "gemini-3.8-flash-lite-tts",
-      input: [
-        {
-          type: "text",
-          text,
-          annotations: [
+    const preferredLanguages = cachedWorkingTtsLanguage
+      ? [cachedWorkingTtsLanguage]
+      : ["en-NG", "en-US"];
+
+    let interaction: any = null;
+    let lastErr: any = null;
+    for (const lang of preferredLanguages) {
+      try {
+        interaction = await client.interactions.create({
+          model: "gemini-3.8-flash-lite-tts",
+          input: [
             {
-              type: "speech_metadata",
-              style,
+              type: "text",
+              text,
+              annotations: [
+                {
+                  type: "speech_metadata",
+                  style,
+                },
+              ],
             },
           ],
-        },
-      ],
-      response_format: { type: "audio" },
-      generation_config: {
-        speech_config: [
-          {
-            language: "en-US",
-            voice,
+          response_format: { type: "audio" },
+          generation_config: {
+            speech_config: [
+              {
+                language: lang,
+                voice,
+              },
+            ],
           },
-        ],
-      },
-    } as any);
+        } as any);
+        cachedWorkingTtsLanguage = lang;
+        lastErr = null;
+        break;
+      } catch (e: any) {
+        lastErr = e;
+        const code = Number(e?.status || e?.code);
+        if (lang === "en-NG" && (code === 400 || code === 422 || String(e?.message || "").toLowerCase().includes("language"))) {
+          continue;
+        }
+        throw e;
+      }
+    }
+    if (lastErr) throw lastErr;
 
     const outputAudio = (interaction as any)?.output_audio;
     if (!outputAudio?.data) {
@@ -2070,13 +2093,15 @@ app.post("/api/ai/tts", async (req, res) => {
     }
 
     const mimeType = outputAudio.mime_type || "audio/wav";
-    cacheTtsResult(cacheKey, { audioBase64: outputAudio.data, mimeType, voice });
+    const usedLang = cachedWorkingTtsLanguage || "en-NG";
+    cacheTtsResult(cacheKey, { audioBase64: outputAudio.data, mimeType, voice, language: usedLang });
 
     return res.json({
       success: true,
       cached: false,
       mimeType,
       voice,
+      language: usedLang,
       audioBase64: outputAudio.data,
     });
   } catch (err: any) {

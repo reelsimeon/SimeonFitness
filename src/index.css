@@ -211,34 +211,68 @@
   animation-play-state: paused;
 }
 
+@keyframes simeonChristmasLoop {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-simeon-christmas {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: simeonChristmasLoop 16s linear infinite;
+}
+
+@keyframes festiveBorderShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.christmas-garland-line {
+  background: linear-gradient(90deg, #dc2626 0%, #f59e0b 25%, #10b981 50%, #f59e0b 75%, #dc2626 100%);
+  background-size: 200% 100%;
+  animation: festiveBorderShimmer 4.5s linear infinite;
+}
+
 @keyframes xmasSignTransition {
   0% {
-    opacity: 0.72;
-    transform: translate3d(0, 1px, 0) scale(0.92) rotate(-8deg);
-    filter: drop-shadow(0 0 2px rgba(251, 191, 36, 0.25));
+    opacity: 0.78;
+    transform: translate3d(0, 1px, 0) scale(0.94) rotate(-8deg);
+    filter: drop-shadow(0 0 3px rgba(251, 191, 36, 0.35));
   }
   50% {
     opacity: 1;
-    transform: translate3d(0, -1.5px, 0) scale(1.16) rotate(8deg);
-    filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.55));
+    transform: translate3d(0, -1.5px, 0) scale(1.18) rotate(8deg);
+    filter: drop-shadow(0 0 10px rgba(220, 38, 38, 0.65));
   }
   100% {
-    opacity: 0.72;
-    transform: translate3d(0, 1px, 0) scale(0.92) rotate(-8deg);
-    filter: drop-shadow(0 0 2px rgba(16, 185, 129, 0.4));
+    opacity: 0.78;
+    transform: translate3d(0, 1px, 0) scale(0.94) rotate(-8deg);
+    filter: drop-shadow(0 0 3px rgba(16, 185, 129, 0.55));
   }
 }
 
 .animate-xmas-sign {
   display: inline-block;
   will-change: transform, opacity, filter;
-  animation: xmasSignTransition 2.4s ease-in-out infinite;
+  animation: xmasSignTransition 2.2s ease-in-out infinite;
 }
 
 .animate-xmas-sign-alt {
   display: inline-block;
   will-change: transform, opacity, filter;
-  animation: xmasSignTransition 2.8s ease-in-out infinite reverse;
+  animation: xmasSignTransition 2.6s ease-in-out infinite reverse;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -248,6 +282,8 @@
   .animate-simeon-pass,
   .animate-simeon-depth,
   .animate-simeon-banner,
+  .animate-simeon-christmas,
+  .christmas-garland-line,
   .animate-xmas-sign,
   .animate-xmas-sign-alt {
     animation: none;

@@ -46,7 +46,7 @@ import {
   clearMemberProfile,
   loadSubscriptionMembership
 } from './utils/storage';
-import { Heart, Sparkles, Dumbbell, Glasses, Camera, BellRing, Send } from 'lucide-react';
+import { Heart, Sparkles } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('tips');
@@ -214,73 +214,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Quick App Shortcut Chips */}
-      <div className="px-3.5 sm:px-4 pt-2 pb-1">
-        <div className="flex items-center space-x-1.5 overflow-x-auto scrollbar-none py-1.5">
-          <button
-            onClick={() => setActiveTab('equipment')}
-            className={`flex items-center space-x-1 px-3 min-h-[38px] rounded-2xl text-[11px] font-black uppercase tracking-wider transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap ${
-              activeTab === 'equipment'
-                ? 'bg-orange-600 text-white shadow-sm'
-                : 'liquid-glass text-slate-800 hover:bg-white'
-            }`}
-          >
-            <Dumbbell className="w-3.5 h-3.5 text-orange-500" />
-            <span>Model Video Guides</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('machines')}
-            className={`flex items-center space-x-1 px-3 min-h-[38px] rounded-2xl text-[11px] font-black uppercase tracking-wider transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap ${
-              activeTab === 'machines'
-                ? 'bg-orange-600 text-white shadow-sm'
-                : 'liquid-glass text-slate-800 hover:bg-white'
-            }`}
-          >
-            <Camera className="w-3.5 h-3.5 text-orange-500" />
-            <span>Scan Machine</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('audio_glasses')}
-            className={`flex items-center space-x-1 px-3 min-h-[38px] rounded-2xl text-[11px] font-black uppercase tracking-wider transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap ${
-              activeTab === 'audio_glasses'
-                ? 'bg-slate-900 text-orange-300 shadow-sm'
-                : 'liquid-glass text-slate-800 hover:bg-white'
-            }`}
-          >
-            <Glasses className="w-3.5 h-3.5 text-orange-500" />
-            <span>Eyewear Audio</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('github_monitor')}
-            className={`flex items-center space-x-1 px-3 min-h-[38px] rounded-2xl text-[11px] font-black uppercase tracking-wider transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap ${
-              activeTab === 'github_monitor'
-                ? 'bg-slate-900 text-amber-300 shadow-sm'
-                : 'liquid-glass text-slate-800 hover:bg-white'
-            }`}
-          >
-            <BellRing className="w-3.5 h-3.5 text-orange-500" />
-            <span>Athlete Monitor</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('telegram')}
-            className={`flex items-center space-x-1 px-3 min-h-[38px] rounded-2xl text-[11px] font-black uppercase tracking-wider transition-all shrink-0 cursor-pointer active:scale-95 whitespace-nowrap ${
-              activeTab === 'telegram'
-                ? 'bg-[#229ED9] text-white shadow-sm'
-                : 'liquid-glass text-slate-800 hover:bg-white'
-            }`}
-          >
-            <Send className={`w-3.5 h-3.5 -rotate-12 ${activeTab === 'telegram' ? 'text-white' : 'text-[#229ED9]'}`} />
-            <span>Telegram</span>
-          </button>
-        </div>
-      </div>
-
       {/* Active Tab View */}
-      <main className="flex-1 px-3.5 sm:px-4 py-2 pb-24">
+      <main className="flex-1 px-3.5 sm:px-4 pt-3 pb-24">
         {activeTab === 'tips' && (
           <DailyTipsView
             favorites={favorites}

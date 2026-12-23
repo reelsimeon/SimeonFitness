@@ -46,14 +46,6 @@ export function MobileBottomNav({
       isSpecial: true
     },
     {
-      id: 'equipment',
-      label: 'SF Model Video Equipment Academy',
-      desc: 'Watch SF models teach every gym instrument & posture',
-      icon: Layers,
-      badge: 'Video Lab',
-      isSpecial: true
-    },
-    {
       id: 'audio_glasses',
       label: 'Smart Glasses Audio',
       desc: 'Bluetooth eyewear volume, music & Coach Simeon voice shouts',

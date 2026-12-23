@@ -5,9 +5,7 @@ import {
   Send,
   Copy,
   Check,
-  X,
-  Dumbbell,
-  Video
+  X
 } from 'lucide-react';
 import { TabId } from './Header';
 
@@ -32,7 +30,6 @@ const TAB_LABELS: Record<TabId, string> = {
 
 export function AnimatedSimeonRibbon({
   activeTab,
-  setActiveTab,
   onToast
 }: AnimatedSimeonRibbonProps) {
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -47,9 +44,44 @@ export function AnimatedSimeonRibbon({
     setTimeout(() => setCopiedEmail(false), 2200);
   };
 
+  const renderChristmasMarqueeSegment = (ariaHidden = false) => (
+    <div
+      aria-hidden={ariaHidden || undefined}
+      className="flex items-center space-x-5 pr-8 shrink-0"
+    >
+      <span className="animate-xmas-sign text-base leading-none">🎄</span>
+      <span className="font-brand-kinetic text-lg sm:text-xl font-extrabold uppercase tracking-tight bg-gradient-to-r from-slate-950 via-orange-600 to-amber-500 bg-clip-text text-transparent">
+        SIMEON FITNESS
+      </span>
+      <span className="animate-xmas-sign-alt text-sm leading-none">❄️</span>
+      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-700">
+        SEASON&apos;S GREETINGS
+      </span>
+      <span className="animate-xmas-sign text-sm leading-none">🎁</span>
+      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-700">
+        • {activeLabel} •
+      </span>
+      <span className="animate-xmas-sign-alt text-sm leading-none">⭐</span>
+      <span className="font-brand-kinetic text-lg sm:text-xl font-extrabold uppercase tracking-tight bg-gradient-to-r from-orange-600 via-slate-900 to-emerald-600 bg-clip-text text-transparent">
+        SIMEON FITNESS
+      </span>
+      <span className="animate-xmas-sign text-base leading-none">🔔</span>
+      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-700">
+        • MERRY CHRISTMAS &amp; HAPPY TRAINING •
+      </span>
+      <span className="animate-xmas-sign-alt text-sm leading-none">🎅</span>
+      <span className="animate-xmas-sign text-sm leading-none">🦌</span>
+      <span className="animate-xmas-sign-alt text-sm leading-none">✨</span>
+    </div>
+  );
+
   return (
     <div className="relative z-10 px-3.5 sm:px-4 pt-1.5 pb-2 pointer-events-auto">
       <div className="liquid-glass rounded-[20px] relative overflow-hidden border border-white/90 shadow-[0_8px_24px_-10px_rgba(234,88,12,0.22)]">
+        {/* Festive Christmas Garland Top & Bottom Shimmer Lines */}
+        <div aria-hidden="true" className="christmas-garland-line h-[2.5px] w-full absolute top-0 left-0 right-0 z-20" />
+        <div aria-hidden="true" className="christmas-garland-line h-[2px] w-full absolute bottom-0 left-0 right-0 z-20 opacity-85" />
+
         {/* Behind-to-End-Corner Ambient Watermark Layer */}
         <div
           aria-hidden="true"
@@ -66,38 +98,20 @@ export function AnimatedSimeonRibbon({
           className="pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/70 to-transparent animate-glass-sheen"
         />
 
-        {/* Foreground Kinetic Passing Runway + Live Interface & Contact Corner */}
-        <div className="relative z-10 flex items-center justify-between gap-2 min-h-[48px] pl-2 pr-1.5 py-1">
-          {/* Animated SIMEON FITNESS Passing From Behind Right Edge to End Left Corner */}
+        {/* Foreground Seamless Continuous Christmas Marquee + Contact Button */}
+        <div className="relative z-10 flex items-center justify-between gap-2 min-h-[50px] pl-2 pr-1.5 py-1.5">
           <div className="flex-1 overflow-hidden relative flex items-center h-9">
-            {/* Soft edge fade masks so wordmark enters & exits cleanly across corners */}
+            {/* Soft edge fade masks so wordmark & decorations enter & exit cleanly */}
             <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-5 bg-gradient-to-r from-white/85 to-transparent z-10" />
             <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-5 bg-gradient-to-l from-white/85 to-transparent z-10" />
 
-            <div className="animate-simeon-pass items-center space-x-5">
-              <span aria-hidden="true" className="animate-xmas-sign text-base leading-none">🎄</span>
-              <span className="font-brand-kinetic text-lg sm:text-xl font-extrabold uppercase tracking-tight bg-gradient-to-r from-slate-950 via-orange-600 to-amber-500 bg-clip-text text-transparent">
-                SIMEON FITNESS
-              </span>
-              <span aria-hidden="true" className="animate-xmas-sign-alt text-sm leading-none">❄️</span>
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-700">
-                • {activeLabel} •
-              </span>
-              <span aria-hidden="true" className="animate-xmas-sign text-sm leading-none">🎁</span>
-              <span className="font-brand-kinetic text-lg sm:text-xl font-extrabold uppercase tracking-tight bg-gradient-to-r from-orange-600 via-slate-900 to-orange-500 bg-clip-text text-transparent">
-                SIMEON FITNESS
-              </span>
-              <span aria-hidden="true" className="animate-xmas-sign-alt text-sm leading-none">⭐</span>
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-700">
-                • COACH SIMEON • PERFORMANCE TRAINING •
-              </span>
-              <span aria-hidden="true" className="animate-xmas-sign text-base leading-none">🔔</span>
-              <span aria-hidden="true" className="animate-xmas-sign-alt text-sm leading-none">🎅</span>
-              <span aria-hidden="true" className="animate-xmas-sign text-sm leading-none">✨</span>
+            <div className="animate-simeon-christmas items-center">
+              {renderChristmasMarqueeSegment(false)}
+              {renderChristmasMarqueeSegment(true)}
             </div>
           </div>
 
-          {/* Persistent Quick Contact Trigger on All App Interfaces */}
+          {/* Persistent Quick Contact Trigger */}
           <button
             type="button"
             onClick={() => setIsContactOpen((prev) => !prev)}
@@ -116,87 +130,58 @@ export function AnimatedSimeonRibbon({
             <span>Contact</span>
           </button>
         </div>
-
-        {/* Closing outer glass card before dropdown so dropdown isn't clipped by overflow-hidden */}
       </div>
 
-      {/* Live Interactive Interface & Contact Drawer (Persistent Across All Views) */}
+      {/* Direct Contact Drawer (Pure Contact — no duplicated app tab navigation) */}
       {isContactOpen && (
         <div className="absolute left-3.5 right-3.5 top-full mt-1 z-50 rounded-2xl border border-white/90 bg-white/95 backdrop-blur-2xl p-3 space-y-2.5 shadow-[0_18px_40px_-10px_rgba(15,23,42,0.28)]">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <p className="text-[11px] font-black uppercase tracking-wider text-slate-900 font-brand-kinetic">
-                  Coach Simeon Direct Contact
-                </p>
-                <p className="text-[10px] text-slate-600">
-                  Active Interface: <strong className="text-orange-600">{activeLabel}</strong>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-bold cursor-pointer transition-colors"
-              >
-                {copiedEmail ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-orange-600" />}
-                <span>{copiedEmail ? 'Copied Email' : 'Copy Email'}</span>
-              </button>
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-black uppercase tracking-wider text-slate-900 font-brand-kinetic">
+                Coach Simeon Direct Contact
+              </p>
+              <p className="text-[10px] text-slate-600">
+                Active View: <strong className="text-orange-600">{activeLabel}</strong>
+              </p>
             </div>
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-bold cursor-pointer transition-colors"
+            >
+              {copiedEmail ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-orange-600" />}
+              <span>{copiedEmail ? 'Copied Email' : 'Copy Email'}</span>
+            </button>
+          </div>
 
-            {/* Direct Contact Channels */}
-            <div className="grid grid-cols-3 gap-1.5">
-              <a
-                href={`https://wa.me/2349033333333?text=${encodeURIComponent(`Hello Coach Simeon! Reaching out from Simeon Fitness (${activeLabel}).`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center space-x-1.5 min-h-[40px] px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black transition-colors"
-              >
-                <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>WhatsApp</span>
-              </a>
+          <div className="grid grid-cols-3 gap-1.5">
+            <a
+              href={`https://wa.me/2349033333333?text=${encodeURIComponent(`Hello Coach Simeon! Reaching out from Simeon Fitness (${activeLabel}).`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center space-x-1.5 min-h-[40px] px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black transition-colors"
+            >
+              <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>WhatsApp</span>
+            </a>
 
-              <a
-                href="https://t.me/reelsimeon"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center space-x-1.5 min-h-[40px] px-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-black transition-colors"
-              >
-                <Send className="w-3.5 h-3.5 shrink-0" />
-                <span>Telegram</span>
-              </a>
+            <a
+              href="https://t.me/SimeonfitnessappBot"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center space-x-1.5 min-h-[40px] px-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-black transition-colors"
+            >
+              <Send className="w-3.5 h-3.5 shrink-0" />
+              <span>Telegram</span>
+            </a>
 
-              <a
-                href={`mailto:aondoaversimeon.business@gmail.com?subject=${encodeURIComponent(`Simeon Fitness Inquiry (${activeLabel})`)}`}
-                className="flex items-center justify-center space-x-1.5 min-h-[40px] px-2 rounded-xl bg-slate-900 hover:bg-black text-white text-[11px] font-black transition-colors"
-              >
-                <Mail className="w-3.5 h-3.5 shrink-0 text-orange-400" />
-                <span>Email</span>
-              </a>
-            </div>
-
-            {/* Live Quick Interface Switcher */}
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pt-0.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('equipment');
-                  setIsContactOpen(false);
-                }}
-                className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-xl bg-orange-100/90 hover:bg-orange-200 text-orange-950 text-[10px] font-black whitespace-nowrap cursor-pointer"
-              >
-                <Video className="w-3 h-3 text-orange-600" />
-                <span>Video Guides</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('workouts');
-                  setIsContactOpen(false);
-                }}
-                className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-[10px] font-black whitespace-nowrap cursor-pointer"
-              >
-                <Dumbbell className="w-3 h-3 text-orange-600" />
-                <span>Workouts</span>
-              </button>
+            <a
+              href={`mailto:aondoaversimeon.business@gmail.com?subject=${encodeURIComponent(`Simeon Fitness Inquiry (${activeLabel})`)}`}
+              className="flex items-center justify-center space-x-1.5 min-h-[40px] px-2 rounded-xl bg-slate-900 hover:bg-black text-white text-[11px] font-black transition-colors"
+            >
+              <Mail className="w-3.5 h-3.5 shrink-0 text-orange-400" />
+              <span>Email</span>
+            </a>
           </div>
         </div>
       )}
